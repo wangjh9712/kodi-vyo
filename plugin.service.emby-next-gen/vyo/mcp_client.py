@@ -8,6 +8,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+try:
+    from . import VYO_VERSION
+except ImportError:
+    VYO_VERSION = "12.5.5-vyo.2"
+
 
 class MuvyoMcpError(Exception):
     """Raised when a Muvyo MCP or Admin API call fails."""
@@ -312,7 +317,7 @@ class MuvyoMcpClient:
             {
                 "protocolVersion": "2025-06-18",
                 "capabilities": {},
-                "clientInfo": {"name": "VyoKodi", "version": "12.5.5-vyo.1"},
+                "clientInfo": {"name": "VyoKodi", "version": VYO_VERSION},
             },
             timeout=12,
         )

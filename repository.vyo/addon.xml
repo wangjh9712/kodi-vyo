@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.vyo" name="Vyo Kodi Repository" version="1.0.0" provider-name="wangjh9712">
+    <requires>
+        <import addon="xbmc.addon" version="12.0.0"/>
+    </requires>
+    <extension point="xbmc.addon.repository" name="Vyo Kodi Repository">
+        <dir minversion="19.0.0">
+            <info compressed="false">https://wangjh9712.github.io/kodi-vyo/repo/addons.xml</info>
+            <checksum verify="sha256">https://wangjh9712.github.io/kodi-vyo/repo/addons.xml.sha256</checksum>
+            <datadir zip="true">https://wangjh9712.github.io/kodi-vyo/repo/zips/</datadir>
+            <hashes>sha256</hashes>
+        </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en">Vyo for Kodi Add-on Repository</summary>
+        <summary lang="zh_CN">Vyo for Kodi 插件在线更新源</summary>
+        <description lang="en">Official online update repository for Vyo for Kodi (Emby Next Gen + Muvyo).</description>
+        <description lang="zh_CN">Vyo for Kodi（Emby Next Gen + Muvyo）在线更新仓库，支持 Kodi 在线安装与自动更新。</description>
+        <platform>all</platform>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
