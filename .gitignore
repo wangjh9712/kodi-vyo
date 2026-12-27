@@ -1,0 +1,4 @@
+upstream-*.zip
+dist/
+__pycache__/
+*.pyc
