@@ -20,6 +20,65 @@
                 </setting>
             </group>
         </category>
+        <category id="muvyo" label="Vyo / Muvyo" help="">
+            <group id="1" label="Muvyo 认证与连接">
+                <setting id="muvyo_login" label="使用 Vyo 账号一键登录并签发专属 Key" type="action" help="">
+                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_login)</data>
+                    <level>0</level>
+                    <control type="button" format="action"/>
+                </setting>
+                <setting id="muvyo_test" label="测试 Muvyo MCP 连接" type="action" help="">
+                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_test)</data>
+                    <level>0</level>
+                    <control type="button" format="action"/>
+                </setting>
+                <setting id="muvyo_scan" label="立即触发 Vyo 媒体库扫描与同步" type="action" help="">
+                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_scan)</data>
+                    <level>0</level>
+                    <control type="button" format="action"/>
+                </setting>
+                <setting id="muvyo_endpoint" label="Muvyo MCP 地址（留空自动推导）" type="string" help="">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+                <setting id="muvyo_api_key" label="Muvyo MCP Key" type="string" help="">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <hidden>true</hidden>
+                    </control>
+                </setting>
+                <setting id="muvyo_username" label="Vyo / Muvyo 用户名" type="string" help="">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+                <setting id="muvyo_key_id" label="Muvyo Key ID" type="string" help="">
+                    <level>0</level>
+                    <visible>false</visible>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+                <setting id="muvyo_auto_sync" label="入库完成后自动触发 Kodi 增量同步" type="boolean" help="">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+        </category>
         <category id="sync" label="30506" help="">
             <group id="1" label="30506">
                 <setting label="" id="artworkcacheenable" type="boolean" help="">

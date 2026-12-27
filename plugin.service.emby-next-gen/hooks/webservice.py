@@ -6,6 +6,7 @@ import xbmc
 from database import dbio
 from emby import metadata, httpcache
 from helper import utils, context, playerops, pluginmenu, player, xmls, queue
+from vyo import actions as vyo_actions
 DefaultVideoSettings = xmls.load_defaultvideosettings()
 SubtitlesLanguageDefault = DefaultVideoSettings.get("SubtitlesLanguage", "").lower()
 SubtitleEnableDefault = DefaultVideoSettings.get('ShowSubtitles', False)
@@ -363,6 +364,30 @@ def worker_Query(WorkerNumber):  # thread by caller
                 client.close()
                 xbmc.executebuiltin('Addon.OpenSettings(plugin.service.emby-next-gen)')
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event settings", 1) # LOGDEBUG
+                continue
+
+            if args[1] == "vyo_upgrade":
+                client.send(sendOK)
+                client.close()
+                vyo_actions.action_upgrade_current_item()
+                continue
+
+            if args[1] == "vyo_refresh":
+                client.send(sendOK)
+                client.close()
+                vyo_actions.action_refresh_current_item()
+                continue
+
+            if args[1] == "vyo_regen_strm":
+                client.send(sendOK)
+                client.close()
+                vyo_actions.action_regen_strm_current_item()
+                continue
+
+            if args[1] == "vyo_diagnose":
+                client.send(sendOK)
+                client.close()
+                vyo_actions.action_diagnose_current_item()
                 continue
 
             # no delay

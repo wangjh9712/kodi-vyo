@@ -138,6 +138,15 @@ def SystemEvents():
             xbmc.log("EMBY.hooks.monitor: Reload skin by notification", 1) # LOGINFO
         elif SystemEvent[0] == 'Other.manageserver':
             utils.start_thread(pluginmenu.manage_servers, (ServerConnect,))
+        elif SystemEvent[0] == 'Other.muvyo_login':
+            from vyo import actions as vyo_actions
+            utils.start_thread(vyo_actions.action_login, ())
+        elif SystemEvent[0] == 'Other.muvyo_test':
+            from vyo import actions as vyo_actions
+            utils.start_thread(vyo_actions.action_test_connection, ())
+        elif SystemEvent[0] == 'Other.muvyo_scan':
+            from vyo import actions as vyo_actions
+            utils.start_thread(vyo_actions.action_trigger_scan, ())
         elif SystemEvent[0] == 'Other.databasereset':
             utils.start_thread(pluginmenu.databasereset, ())
         elif SystemEvent[0] == 'Other.nodesreset':
