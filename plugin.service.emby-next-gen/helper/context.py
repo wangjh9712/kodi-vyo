@@ -195,11 +195,11 @@ def similar(EmbyType):
         return
 
     if EmbyType in ("Movie", "Video", "Series", "Season", "Episode", "MusicVideo"):
-        utils.ActivateWindow("videos", f"plugin://plugin.video.emby-next-gen/?id={EmbyId}&mode=browse&query=similar&server={ServerId}&parentid=0&content=all&libraryid=0")
+        utils.ActivateWindow("videos", f"plugin://plugin.service.emby-next-gen/?id={EmbyId}&mode=browse&query=similar&server={ServerId}&parentid=0&content=all&libraryid=0&contentsupported=video")
     elif EmbyType in ("MusicArtist", "MusicAlbum", "Audio"):
-        utils.ActivateWindow("music", f"plugin://plugin.audio.emby-next-gen/?id={EmbyId}&mode=browse&query=similar&server={ServerId}&parentid=0&content=all&libraryid=0")
+        utils.ActivateWindow("music", f"plugin://plugin.service.emby-next-gen/?id={EmbyId}&mode=browse&query=similar&server={ServerId}&parentid=0&content=all&libraryid=0&contentsupported=audio")
     else:
-        utils.ActivateWindow("pictures", f"plugin://plugin.image.emby-next-gen/?id={EmbyId}&mode=browse&query=similar&server={ServerId}&parentid=0&content=all&libraryid=0")
+        utils.ActivateWindow("pictures", f"plugin://plugin.service.emby-next-gen/?id={EmbyId}&mode=browse&query=similar&server={ServerId}&parentid=0&content=all&libraryid=0&contentsupported=image")
 
 def multiversion():
     Path = xbmc.getInfoLabel('ListItem.Path')

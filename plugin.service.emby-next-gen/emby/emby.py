@@ -326,27 +326,45 @@ class EmbyServer:
 
     def ServerHandshake(self):
         self.EmbySession.clear()
-        self.EmbySession.extend(self.API.get_device())
+        device_sessions = self.API.get_device()
+
+        if isinstance(device_sessions, list):
+            self.EmbySession.extend(device_sessions)
 
         if not self.EmbySession:
-            xbmc.log(f"EMBY.emby.emby: ---[ SESSION ERROR EMBYCLIENT: {self.ServerData['ServerId']} ] {self.EmbySession} ---", 3) # LOGERROR
+            if self.ServerData.get('AccessToken') and self.ServerData.get('UserId'):
+                xbmc.log(f"EMBY.emby.emby: Empty /Sessions response for {self.ServerData['ServerId']}, synthesizing Vyo-compatible session", 1) # LOGINFO
+                self.EmbySession.append({
+                    'Id': self.ServerData.get('DeviceId') or 'vyo-kodi',
+                    'UserId': self.ServerData['UserId'],
+                    'UserName': self.ServerData.get('UserName') or '',
+                    'DeviceName': utils.device_name or 'Kodi',
+                    'AdditionalUsers': [],
+                })
+            else:
+                xbmc.log(f"EMBY.emby.emby: ---[ SESSION ERROR EMBYCLIENT: {self.ServerData['ServerId']} ] {self.EmbySession} ---", 3) # LOGERROR
 
-            if utils.websocketenabled:
-                self.WebsocketMessageQueue.put("QUIT")
+                if utils.websocketenabled:
+                    self.WebsocketMessageQueue.put("QUIT")
 
-            self.http.stop()
-            return False
+                self.http.stop()
+                return False
 
         if not self.ServerData['UserName']:
-            self.ServerData['UserName'] = self.EmbySession[0]['UserName']
+            self.ServerData['UserName'] = self.EmbySession[0].get('UserName', '')
 
-        self.API.post_capabilities()
+        try:
+            self.API.post_capabilities()
+        except Exception as Error:
+            xbmc.log(f"EMBY.emby.emby: post_capabilities skipped/failed: {Error}", 2) # LOGWARNING
 
-        for AdditionalUserId in self.ServerData['AdditionalUsers']:
+        session_additional_users = self.EmbySession[0].get('AdditionalUsers') or []
+
+        for AdditionalUserId in (self.ServerData.get('AdditionalUsers') or {}):
             AddUser = True
 
-            for SessionAdditionalUser in self.EmbySession[0]['AdditionalUsers']:
-                if SessionAdditionalUser['UserId'] == AdditionalUserId:
+            for SessionAdditionalUser in session_additional_users:
+                if SessionAdditionalUser.get('UserId') == AdditionalUserId:
                     AddUser = False
                     break
 

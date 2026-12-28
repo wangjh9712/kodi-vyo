@@ -33,9 +33,9 @@ def listing(Handle, ContentSupported):
 
     for ServerId, EmbyServer in list(utils.EmbyServers.items()):
         if ContentSupported != "image":
-            add_ListItem(ItemsListings, f"{utils.Translate(33386)} ({EmbyServer.ServerData['ServerName']})", f"plugin://plugin.{ContentSupported}.emby-next-gen/?mode=browse&query=NodesSynced&server={ServerId}&contentsupported={ContentSupported}", "DefaultHardDisk.png", utils.Translate(33383))
+            add_ListItem(ItemsListings, f"{utils.Translate(33386)} ({EmbyServer.ServerData['ServerName']})", f"plugin://plugin.service.emby-next-gen/?mode=browse&query=NodesSynced&server={ServerId}&contentsupported={ContentSupported}", "DefaultHardDisk.png", utils.Translate(33383))
 
-        add_ListItem(ItemsListings, f"{utils.Translate(33387)} ({EmbyServer.ServerData['ServerName']})", f"plugin://plugin.{ContentSupported}.emby-next-gen/?mode=browse&query=NodesDynamic&server={ServerId}&contentsupported={ContentSupported}", "DefaultNetwork.png", utils.Translate(33384))
+        add_ListItem(ItemsListings, f"{utils.Translate(33387)} ({EmbyServer.ServerData['ServerName']})", f"plugin://plugin.service.emby-next-gen/?mode=browse&query=NodesDynamic&server={ServerId}&contentsupported={ContentSupported}", "DefaultNetwork.png", utils.Translate(33384))
 
     # Common Items
     if utils.menuOptions:
@@ -96,7 +96,7 @@ def browse(Handle, Id, query, ParentId, Content, ServerId, LibraryId, ContentSup
         if query == 'NodesDynamic':
             for Node in utils.EmbyServers[ServerId].Views.Nodes[query]:
                 if ContentSupported == "image" and not Node['path'].startswith("library://"):
-                    add_ListItem(ItemsListings, Node['title'], f"plugin://plugin.{ContentSupported}.emby-next-gen/?id={Node['path']}&mode=browse&query=ImageDynamic&server={ServerId}&parentid={ParentId}&content={Content}&libraryid={LibraryId}&contentsupported={ContentSupported}", Node['icon'], "")
+                    add_ListItem(ItemsListings, Node['title'], f"plugin://plugin.service.emby-next-gen/?id={Node['path']}&mode=browse&query=ImageDynamic&server={ServerId}&parentid={ParentId}&content={Content}&libraryid={LibraryId}&contentsupported={ContentSupported}", Node['icon'], "")
 
         xbmcplugin.addDirectoryItems(Handle, ItemsListings[0], len(ItemsListings[0]))
         xbmcplugin.addSortMethod(Handle, xbmcplugin.SORT_METHOD_UNSORTED)
@@ -113,7 +113,7 @@ def browse(Handle, Id, query, ParentId, Content, ServerId, LibraryId, ContentSup
             if reload_Window(CachedItem['content'], WindowId, Handle, CachedItem['node_id'], query, CachedItem['server_id'], CachedItem['parent_id'], CachedItem['library_id']):
                 return
 
-        add_ViewItems(Handle, query, CachedItem['content'], CachedItem['listings'], CachedItem['unsorted'], WindowId, f"plugin://plugin.{ContentSupported}.emby-next-gen/?id={Id}&mode=browse&query={query}&server={ServerId}&parentid={ParentId}&content={Content}&libraryid={LibraryId}&contentsupported={ContentSupported}")
+        add_ViewItems(Handle, query, CachedItem['content'], CachedItem['listings'], CachedItem['unsorted'], WindowId, f"plugin://plugin.service.emby-next-gen/?id={Id}&mode=browse&query={query}&server={ServerId}&parentid={ParentId}&content={Content}&libraryid={LibraryId}&contentsupported={ContentSupported}")
         return
 
     Unsorted = False
@@ -337,7 +337,7 @@ def browse(Handle, Id, query, ParentId, Content, ServerId, LibraryId, ContentSup
         if reload_Window(Content, WindowId, Handle, Id, query, ServerId, ParentId, LibraryId):
             return
 
-    add_ViewItems(Handle, query, Content, ItemsListings, Unsorted, WindowId, f"plugin://plugin.{ContentSupported}.emby-next-gen/?id={Id}&mode=browse&query={query}&server={ServerId}&parentid={ParentId}&content={Content}&libraryid={LibraryId}&contentsupported={ContentSupported}")
+    add_ViewItems(Handle, query, Content, ItemsListings, Unsorted, WindowId, f"plugin://plugin.service.emby-next-gen/?id={Id}&mode=browse&query={query}&server={ServerId}&parentid={ParentId}&content={Content}&libraryid={LibraryId}&contentsupported={ContentSupported}")
 
 # Workaround for invalid window query
 # check if video or music navigation window is open (MyVideoNav.xml MyMusicNav.xml) -> open MyPics.xml etc 10502 = music, 10025 = videos, 10002 = pictures
@@ -358,7 +358,7 @@ def reload_Window(Content, WindowId, Handle, Id, query, ServerId, ParentId, Libr
     if ReloadWindowId:
         xbmc.log(f"EMBY.helper.pluginmenu: Change of (browse) node content. Reload window: {Content} / {WindowId} / {ReloadWindowId}", 1) # LOGINFO
         xbmcplugin.endOfDirectory(Handle, succeeded=False, cacheToDisc=False, updateListing=False)
-        utils.start_thread(utils.ActivateWindow, (ReloadWindowId, f"plugin://plugin.{ContentSupported}.emby-next-gen/?id={Id}&mode=browse&query={query}&server={ServerId}&parentid={ParentId}&content={Content}&libraryid={LibraryId}&contentsupported={ContentSupported}", True, 0))
+        utils.start_thread(utils.ActivateWindow, (ReloadWindowId, f"plugin://plugin.service.emby-next-gen/?id={Id}&mode=browse&query={query}&server={ServerId}&parentid={ParentId}&content={Content}&libraryid={LibraryId}&contentsupported={ContentSupported}", True, 0))
         return True
 
     return False
@@ -449,10 +449,10 @@ def load_ListItem(ParentId, Item, ServerId, ItemsListings, Content, LibraryId, C
         Item['IsFolder'] = True
 
         if "ListItem" not in Item:
-            Item['KodiFullPath'] = f"plugin://plugin.{ContentSupported}.emby-next-gen/?{urlencode(params)}"
+            Item['KodiFullPath'] = f"plugin://plugin.service.emby-next-gen/?{urlencode(params)}"
             listitem.set_ListItem(Item, ServerId, ContentSupported)
 
-        Item['KodiFullPath'] = f"plugin://plugin.{ContentSupported}.emby-next-gen/?{urlencode(params)}"
+        Item['KodiFullPath'] = f"plugin://plugin.service.emby-next-gen/?{urlencode(params)}"
         add_ItemsListings(ItemsListings, Item, ServerId)
     else:
         Item['IsFolder'] = False
@@ -505,11 +505,14 @@ def select_managelibs():  # threaded by monitor.py
             manage_libraries(0)
 
 def manage_servers(ServerConnect):  # threaded by caller
-    Selection = utils.Dialog.select(utils.Translate(33648), [utils.Translate(33134), utils.Translate(33141), utils.Translate(33062)]) # Manage libraries
+    Selection = utils.Dialog.select(utils.Translate(33648), [utils.Translate(33902), utils.Translate(33134), utils.Translate(33141), utils.Translate(33062)]) # Manage libraries
 
     if Selection == 0:
-        ServerConnect(None)
+        from vyo import actions as vyo_actions
+        vyo_actions.action_login()
     elif Selection == 1:
+        ServerConnect(None)
+    elif Selection == 2:
         _, ServerIds, ServerItems = get_EmbyServerList()
         Selection = utils.Dialog.select(utils.Translate(33431), ServerItems)
 
@@ -534,7 +537,7 @@ def manage_servers(ServerConnect):  # threaded by caller
                 utils.EmbyServers[ServerIds[Selection]].Views.delete_node_by_id(LibraryId, True)
 
             utils.EmbyServers[ServerIds[Selection]].ServerDisconnect()
-    elif Selection == 2:
+    elif Selection == 3:
         _, ServerIds, ServerItems = get_EmbyServerList()
         Selection = utils.Dialog.select(utils.Translate(33431), ServerItems)
 
@@ -882,11 +885,11 @@ def get_playlist(Handle, ServerId, MediaType, Id):
 
             if MediaType == "audio":
                 if KodiPlaylistIds[0] and KodiPlaylistIds[0].endswith("_audio"):
-                    Path = f'plugin://plugin.audio.emby-next-gen/?mode=playlist&mediatype={MediaType}&server={ServerId}&id={KodiPlaylistIds[0]}'
+                    Path = f'plugin://plugin.service.emby-next-gen/?mode=playlist&mediatype={MediaType}&server={ServerId}&id={KodiPlaylistIds[0]}'
                     PlaylistName = KodiPlaylistIds[0].replace("emby_", "").replace("_audio", "", 1).replace("_", " ")
             else:
                 if KodiPlaylistIds[1] and KodiPlaylistIds[1].endswith("_video"):
-                    Path = f'plugin://plugin.video.emby-next-gen/?mode=playlist&mediatype={MediaType}&server={ServerId}&id={KodiPlaylistIds[1]}'
+                    Path = f'plugin://plugin.service.emby-next-gen/?mode=playlist&mediatype={MediaType}&server={ServerId}&id={KodiPlaylistIds[1]}'
                     PlaylistName = KodiPlaylistIds[1].replace("emby_", "").replace("_video", "", 1).replace("_", " ")
 
             if not PlaylistName:
@@ -1378,7 +1381,7 @@ def group_Content(SortItems, ItemsListings, Content, ParentId, ServerId, Library
                 CacheIdSort = f"{Id};{QuerySort};{ParentId};{ServerId};{LibraryId};{SortItemContent};{ContentSupportedSort}"
 
             cache.add_Query(CacheIdSort, {'unsorted': Unsorted, 'node_id': Id, 'server_id': ServerId, 'parent_id': ParentId, 'library_id': LibraryId, 'content': SortItemContent}, ItemsListingsCached) # Load sorted content into cache
-            add_ListItem(ItemsListings, f"--{SortItemContent}--", f"plugin://plugin.{ContentSupportedSort}.emby-next-gen/?id={Id}&mode=browse&query={QuerySort}&server={ServerId}&parentid={ParentId}&content={SortItemContent}&libraryid={LibraryId}&contentsupported={ContentSupportedSort}", IconMapping.get(SortItemContent, ""), SortItemContent)
+            add_ListItem(ItemsListings, f"--{SortItemContent}--", f"plugin://plugin.service.emby-next-gen/?id={Id}&mode=browse&query={QuerySort}&server={ServerId}&parentid={ParentId}&content={SortItemContent}&libraryid={LibraryId}&contentsupported={ContentSupportedSort}", IconMapping.get(SortItemContent, ""), SortItemContent)
             WindowIdCheck = False
     else:
         for SortItemContent, SortedItems in list(SortItems.items()):
@@ -1497,4 +1500,4 @@ def SearchKeyboard(Id, ParentId, Content, ServerId, LibraryId, ContentSupported)
         cache.remove_Query(f"{Id};Search;{ParentId};{ServerId};{LibraryId};{Content};{ContentSupported};{utils.maxnodeitems}")
 
         # Open window
-        utils.ActivateWindow(WindowId, f"plugin://plugin.{ContentSupported}.emby-next-gen/?id={Id}&mode=browse&query=Search&server={ServerId}&parentid={ParentId}&libraryid={LibraryId}&content={Content}&contentsupported={ContentSupported}&SearchTerm={SearchTerm}", True, 0)
+        utils.ActivateWindow(WindowId, f"plugin://plugin.service.emby-next-gen/?id={Id}&mode=browse&query=Search&server={ServerId}&parentid={ParentId}&libraryid={LibraryId}&content={Content}&contentsupported={ContentSupported}&SearchTerm={SearchTerm}", True, 0)

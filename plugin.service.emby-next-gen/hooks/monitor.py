@@ -147,6 +147,20 @@ def SystemEvents():
         elif SystemEvent[0] == 'Other.muvyo_scan':
             from vyo import actions as vyo_actions
             utils.start_thread(vyo_actions.action_trigger_scan, ())
+        elif SystemEvent[0] == 'Other.muvyo_setup_tmdb':
+            from vyo import tmdb_helper as vyo_tmdb_helper
+            utils.start_thread(vyo_tmdb_helper.ensure_tmdb_helper_integration, (True, False))
+        elif SystemEvent[0] == 'Other.muvyo_tmdb_play':
+            from vyo import actions as vyo_actions
+            try:
+                raw_data = SystemEvent[1]
+                payload = json.loads(raw_data) if isinstance(raw_data, str) and raw_data else (raw_data if isinstance(raw_data, dict) else {})
+                if isinstance(payload, str):
+                    payload = json.loads(payload)
+            except Exception as err:
+                xbmc.log(f"EMBY.hooks.monitor: Invalid muvyo_tmdb_play payload: {err}", 2)
+                payload = {}
+            threading.Thread(target=vyo_actions.action_tmdb_play_or_ingest, kwargs=payload, daemon=True).start()
         elif SystemEvent[0] == 'Other.databasereset':
             utils.start_thread(pluginmenu.databasereset, ())
         elif SystemEvent[0] == 'Other.nodesreset':
@@ -485,12 +499,26 @@ def ServersConnect():
         if Filename.startswith('server'):
             ServersSettings.append(f"{utils.FolderAddonUserdata}{Filename}")
 
-    if not utils.WizardCompleted:  # First run
+    if not utils.WizardCompleted:
         utils.set_settings_bool('WizardCompleted', True)
-        ServerConnect(None)
-    else:
+
+    if ServersSettings:
         for ServerSettings in ServersSettings:
             ServerConnect(ServerSettings)
+    else:
+        Counter = 0
+        while not xbmc.getCondVisibility('Window.IsActive(10000)') and Counter < 60:
+            if utils.sleep(1):
+                return
+            Counter += 1
+        if not utils.SystemShutdown:
+            if utils.Dialog.yesno(
+                "Vyo for Kodi",
+                "尚未绑定 Vyo 媒体库。\n是否现在一键登录 Muvyo（自动配置搜片转存并同步 Vyo 媒体库）？",
+                autoclose=45000,
+            ):
+                from vyo import actions as vyo_actions
+                vyo_actions.action_login()
 
     if utils.refreshskin:
         xbmc.executebuiltin('ReloadSkin()')
@@ -526,6 +554,8 @@ def setup():
 
     # copy animated icons
     for PluginId in ("video", "image", "audio"):
+        if not xbmcvfs.exists(f"special://home/addons/plugin.{PluginId}.emby-next-gen/"):
+            continue
         Destination = f"special://home/addons/plugin.{PluginId}.emby-next-gen/resources/icon-animated.gif"
 
         if not xbmcvfs.exists(Destination):
@@ -661,6 +691,9 @@ def StartUp():
 
         utils.NextGenOnline.set()
         utils.start_thread(init_widget_refresh, ())
+        if (utils.Addon.getSetting("muvyo_tmdb_integration") or "true").lower() == "true":
+            from vyo import tmdb_helper as vyo_tmdb_helper
+            utils.start_thread(vyo_tmdb_helper.ensure_tmdb_helper_integration, (False, True))
 
         while not XbmcMonitor.waitForAbort(0.1):
             pass

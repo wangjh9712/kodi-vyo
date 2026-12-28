@@ -435,17 +435,23 @@ class Views:
         for library in Libraries:
             IconPath = ""
 
-            if library['Type'] == 'Channel' and library['Name'].lower() == "podcasts":
+            if library.get('Type') == 'Channel' and (library.get('Name') or '').lower() == "podcasts":
                 library['ContentType'] = "podcasts"
-            elif library['Type'] == 'Channel' and library['Name'].lower() == "trailers":
+            elif library.get('Type') == 'Channel' and (library.get('Name') or '').lower() == "trailers":
                 library['ContentType'] = "trailers"
-            elif library['Type'] == 'Channel':
+            elif library.get('Type') == 'Channel':
                 library['ContentType'] = "channels"
             else:
-                library['ContentType'] = library.get('CollectionType', "mixed")
+                raw_ct = str(library.get('CollectionType') or "mixed").strip().lower()
+                if raw_ct in ("movie", "movies"):
+                    raw_ct = "movies"
+                elif raw_ct in ("tv", "tvshow", "tvshows", "series"):
+                    raw_ct = "tvshows"
+                library['ContentType'] = raw_ct
 
-            if "Primary" in library["ImageTags"]:
-                IconPath = utils.image_url_encode(f"dav://127.0.0.1:57342/picture/{self.ServerData['ServerId']}/p-{library['Id']}-0-p-{library['ImageTags']['Primary']}--mime.jpg", "unknown.jpg")
+            image_tags = library.get("ImageTags") or {}
+            if "Primary" in image_tags:
+                IconPath = utils.image_url_encode(f"dav://127.0.0.1:57342/picture/{self.ServerData['ServerId']}/p-{library['Id']}-0-p-{image_tags['Primary']}--mime.jpg", "unknown.jpg")
 
             self.ViewItems[library['Id']] = [utils.decode_XML(library['Name']), library['ContentType'], IconPath]
 
@@ -575,7 +581,7 @@ class Views:
                                     Data = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>\n'
                                     Data += f'<node order="{NodeIndex}" type="folder">\n'
                                     Data += f'    <label>{Letter}</label>\n'
-                                    Data += f'    <path>plugin://plugin.{ContentSupported}.emby-next-gen/?mode=browse&amp;id={Letter}&amp;parentid={view["LibraryId"]}&amp;libraryid={view["LibraryId"]}&amp;content={node[3]}&amp;server={view["ServerId"]}&amp;query=Letter&amp;contentsupported={ContentSupported}</path>\n'
+                                    Data += f'    <path>plugin://plugin.service.emby-next-gen/?mode=browse&amp;id={Letter}&amp;parentid={view["LibraryId"]}&amp;libraryid={view["LibraryId"]}&amp;content={node[3]}&amp;server={view["ServerId"]}&amp;query=Letter&amp;contentsupported={ContentSupported}</path>\n'
                                     Data += '</node>'
                                     utils.writeFile(FilePath, Data.encode("utf-8"))
 
@@ -586,7 +592,7 @@ class Views:
                             if f"{view['ContentType']}_{view['FilteredName']}/" not in self.PictureNodes:
                                 self.PictureNodes[f"{view['ContentType']}_{view['FilteredName']}/"] = ()
 
-                            self.PictureNodes[f"{view['ContentType']}_{view['FilteredName']}/"] += ((node[1], FilePath, f'plugin://plugin.image.emby-next-gen/?mode=browse&id={view["LibraryId"]}&parentid={view["LibraryId"]}&libraryid={view["LibraryId"]}&content={node[3]}&server={view["ServerId"]}&query={node[0]}&contentsupported={ContentSupported}', node[2]),)
+                            self.PictureNodes[f"{view['ContentType']}_{view['FilteredName']}/"] += ((node[1], FilePath, f'plugin://plugin.service.emby-next-gen/?mode=browse&id={view["LibraryId"]}&parentid={view["LibraryId"]}&libraryid={view["LibraryId"]}&content={node[3]}&server={view["ServerId"]}&query={node[0]}&contentsupported={ContentSupported}', node[2]),)
                             continue
 
                         FilePath = f"{folder}{node[0].lower()}_{node[3].lower()}.xml"
@@ -596,7 +602,7 @@ class Views:
                             Data += f'<node order="{NodeIndex}" type="folder">\n'
                             Data += f'    <label>{utils.encode_XML(node[1])}</label>\n'
                             Data += f'    <icon>{utils.encode_XML(node[2])}</icon>\n'
-                            Data += f'    <path>plugin://plugin.{ContentSupported}.emby-next-gen/?mode=browse&amp;id={view["LibraryId"]}&amp;parentid={view["LibraryId"]}&amp;libraryid={view["LibraryId"]}&amp;content={node[3]}&amp;server={view["ServerId"]}&amp;query={node[0]}&amp;contentsupported={ContentSupported}</path>\n'
+                            Data += f'    <path>plugin://plugin.service.emby-next-gen/?mode=browse&amp;id={view["LibraryId"]}&amp;parentid={view["LibraryId"]}&amp;libraryid={view["LibraryId"]}&amp;content={node[3]}&amp;server={view["ServerId"]}&amp;query={node[0]}&amp;contentsupported={ContentSupported}</path>\n'
 
                             if node[4]:
                                 Data += '    <group/>\n'
@@ -641,9 +647,9 @@ class Views:
                                 Data += f'    <icon>{utils.encode_XML(IconPath)}</icon>\n'
 
                                 if node[0] == "Search":
-                                    Data += f'    <path>plugin://plugin.{ContentSupported}.emby-next-gen/?mode=search&amp;id={LibraryId}&amp;parentid={LibraryId}&amp;libraryid={LibraryId}&amp;content={node[3]}&amp;server={self.ServerData["ServerId"]}&amp;query={node[0]}&amp;contentsupported={ContentSupported}</path>\n'
+                                    Data += f'    <path>plugin://plugin.service.emby-next-gen/?mode=search&amp;id={LibraryId}&amp;parentid={LibraryId}&amp;libraryid={LibraryId}&amp;content={node[3]}&amp;server={self.ServerData["ServerId"]}&amp;query={node[0]}&amp;contentsupported={ContentSupported}</path>\n'
                                 else:
-                                    Data += f'    <path>plugin://plugin.{ContentSupported}.emby-next-gen/?mode=browse&amp;id={LibraryId}&amp;parentid={LibraryId}&amp;libraryid={LibraryId}&amp;content={node[3]}&amp;server={self.ServerData["ServerId"]}&amp;query={node[0]}&amp;contentsupported={ContentSupported}</path>\n'
+                                    Data += f'    <path>plugin://plugin.service.emby-next-gen/?mode=browse&amp;id={LibraryId}&amp;parentid={LibraryId}&amp;libraryid={LibraryId}&amp;content={node[3]}&amp;server={self.ServerData["ServerId"]}&amp;query={node[0]}&amp;contentsupported={ContentSupported}</path>\n'
 
                                 if node[4]:
                                     Data += '    <group/>\n'
@@ -755,7 +761,7 @@ class Views:
                 Data += f'<node order="{NodeIndex}" type="folder">\n'
                 Data += f'    <label>{LabelXMLEncoded}</label>\n'
                 Data += f'    <icon>{utils.encode_XML(node[2])}</icon>\n'
-                Data += f'    <path>plugin://plugin.{ContentSupported}.emby-next-gen/?mode={node[4][0][1]}&amp;mediatype={node[4][0][2]}&amp;libraryname={quote(view.get("Name", "unknown"))}&amp;server={self.ServerData["ServerId"]}&amp;contentsupported={ContentSupported}</path>\n'
+                Data += f'    <path>plugin://plugin.service.emby-next-gen/?mode={node[4][0][1]}&amp;mediatype={node[4][0][2]}&amp;libraryname={quote(view.get("Name", "unknown"))}&amp;server={self.ServerData["ServerId"]}&amp;contentsupported={ContentSupported}</path>\n'
 
                 if len(node) >= 8 and node[7]:
                     Data += '    <group/>\n'

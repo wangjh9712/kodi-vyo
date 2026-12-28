@@ -159,6 +159,13 @@ class WebSocket:
                 self.disable_thread()
                 return
 
+            if StatusCode in (404, 405, 501):
+                xbmc.log(f"EMBY.emby.websocket: /embywebsocket unsupported (HTTP {StatusCode}), disabling websocket listener", 1) # LOGINFO
+                self.close(False)
+                self.Common.WebsocketMessageQueue.put("QUIT")
+                self.disable_thread()
+                return
+
             if StatusCode != 101:
                 self.close(False)
 

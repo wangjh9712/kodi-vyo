@@ -3760,3 +3760,135 @@ msgstr "启用此功能需要完整重新同步"
 msgctxt "#33899"
 msgid "Favorite Audio"
 msgstr "收藏的音频"
+
+msgctxt "#33900"
+msgid "Vyo / Muvyo"
+msgstr "Vyo / Muvyo"
+
+msgctxt "#33901"
+msgid "Account & Single Sign-On"
+msgstr "账号与一键登录"
+
+msgctxt "#33902"
+msgid "One-Click Sign In to Muvyo & Vyo Media Library"
+msgstr "一键登录 Muvyo 并绑定 Vyo 媒体库"
+
+msgctxt "#33903"
+msgid "Sign in once with your Muvyo account to automatically issue an isolated MCP Key, connect the built-in Vyo media server, and select libraries to sync."
+msgstr "只需输入一次 Muvyo 地址与账号密码，自动签发专属 MCP Key、连接内置 Vyo 媒体服务并选择同步媒体库。"
+
+msgctxt "#33904"
+msgid "Select Synced Vyo Media Libraries"
+msgstr "选择 / 管理 Vyo 同步媒体库"
+
+msgctxt "#33905"
+msgid "Add, update, repair, or remove Vyo / Emby media libraries synced to Kodi."
+msgstr "添加、更新、修复或移除同步到 Kodi 本地数据库的 Vyo 媒体库。"
+
+msgctxt "#33906"
+msgid "Test Muvyo & Vyo Connection"
+msgstr "测试 Muvyo 与 Vyo 连接状态"
+
+msgctxt "#33907"
+msgid "Verify Muvyo MCP connectivity, transfer targets, and connected Vyo media server status."
+msgstr "检查 Muvyo MCP 连通性、可用网盘转存目录以及 Vyo 媒体服务在线状态。"
+
+msgctxt "#33908"
+msgid "Scan Vyo Library & Sync to Kodi"
+msgstr "立即扫描 Vyo 媒体库并同步到 Kodi"
+
+msgctxt "#33909"
+msgid "Trigger a server-side Vyo media library scan and incremental sync into Kodi."
+msgstr "触发服务端 Vyo 媒体库扫描，并将最新入库内容增量同步到 Kodi。"
+
+msgctxt "#33910"
+msgid "Muvyo Address (e.g. http://IP:7811)"
+msgstr "Muvyo 服务地址（例如 http://IP:7811）"
+
+msgctxt "#33911"
+msgid "Base URL of your Muvyo server (default port 7811)."
+msgstr "Muvyo 服务基础地址（默认端口 7811）。"
+
+msgctxt "#33912"
+msgid "Vyo Media Server Address (leave empty for auto :7810)"
+msgstr "Vyo 媒体服务地址（留空自动发现 :7810）"
+
+msgctxt "#33913"
+msgid "Optional override for Vyo Emby-compatible media port (auto-discovered on port 7810 when empty)."
+msgstr "可选自定义 Vyo 媒体服务地址，留空时自动从同主机 7810 端口或 Muvyo 配置发现。"
+
+msgctxt "#33914"
+msgid "Muvyo MCP Endpoint (auto-filled)"
+msgstr "Muvyo MCP 接口地址（自动生成）"
+
+msgctxt "#33915"
+msgid "Streamable HTTP MCP endpoint URL, automatically populated upon login."
+msgstr "登录成功后自动生成的 Streamable HTTP MCP 接口地址。"
+
+msgctxt "#33916"
+msgid "Muvyo MCP Key"
+msgstr "Muvyo MCP 密钥"
+
+msgctxt "#33917"
+msgid "Isolated per-device MCP API key minted for Vyo Kodi."
+msgstr "为当前 Kodi 设备独立签发的专属 MCP 密钥。"
+
+msgctxt "#33918"
+msgid "Vyo / Muvyo Username"
+msgstr "Vyo / Muvyo 用户名"
+
+msgctxt "#33919"
+msgid "Username shared by Muvyo and Vyo media server."
+msgstr "Muvyo 与 Vyo 媒体服务通用的登录用户名。"
+
+msgctxt "#33920"
+msgid "Muvyo Key ID"
+msgstr "Muvyo 密钥 ID"
+
+msgctxt "#33921"
+msgid "Sync & Skin Integration"
+msgstr "入库同步与皮肤联动"
+
+msgctxt "#33922"
+msgid "Auto-sync Kodi library after ingestion completes"
+msgstr "转存入库完成后自动同步 Kodi 媒体库"
+
+msgctxt "#33923"
+msgid "Automatically scan Vyo library and incrementally sync Kodi when a Muvyo transfer finishes ingesting."
+msgstr "当 Muvyo 转存整理入库完成后，自动触发服务端扫描并增量同步至 Kodi。"
+
+msgctxt "#33924"
+msgid "Auto-configure TMDb Helper / Arctic Fuse 3 player"
+msgstr "自动配置 TMDb Helper / Arctic Fuse 3 联动播放器"
+
+msgctxt "#33925"
+msgid "Install Vyo player into TMDb Helper so TMDB recommendations and searches play local library items first or search Muvyo resources automatically."
+msgstr "自动向 TMDb Helper 写入 Vyo 联动播放器：已入库影片直接原生播放，未入库影片一键调用 Muvyo 找资源转存或订阅。"
+
+msgctxt "#33926"
+msgid "Configure TMDb Helper / Skin Integration Now"
+msgstr "立即配置 TMDb Helper / 皮肤搜索推荐联动"
+
+msgctxt "#33927"
+msgid "Write Vyo player file and set TMDb Helper default movie/episode fallback player to Vyo."
+msgstr "写入 Vyo 播放器配置并将 TMDb Helper 默认回退播放器设为 Vyo（保留本地媒体库最高优先级）。"
+
+msgctxt "#33930"
+msgid "Vyo: Find Resources / Transfer & Subscribe"
+msgstr "Vyo 找资源 / 转存入库 / 订阅"
+
+msgctxt "#33931"
+msgid "Vyo: Upgrade Quality (Compare & Transfer)"
+msgstr "Vyo 洗版升级（全网搜更高质量）"
+
+msgctxt "#33932"
+msgid "Vyo: Scan & Sync Library"
+msgstr "Vyo 局部刷新入库"
+
+msgctxt "#33933"
+msgid "Vyo: Regenerate STRM"
+msgstr "Vyo 重新生成 STRM"
+
+msgctxt "#33934"
+msgid "Vyo: Diagnose Playback"
+msgstr "Vyo 播放诊断"

@@ -292,7 +292,7 @@ class Library:
                 if 'ItemsRemoved' in result:
                     if result['ItemsRemoved']:
                         self.removed(result['ItemsRemoved'], False, False)
-                elif utils.verifyKodiCompanion:
+                elif utils.verifyKodiCompanion and self.ServerData.get("ServerName") != "Vyo":
                     utils.Dialog.ok(utils.addon_name, utils.Translate(33716))
 
                 xbmc.log(f"EMBY.database.library: --<[ {self.KodiStartSyncId} ] Kodi companion ]", 1) # LOGINFO
@@ -1255,6 +1255,12 @@ class Library:
             for AvailableLibId, AvailableLib in list(AvailableLibs.items()):
                 if AvailableLib[1] in ("movies", "musicvideos", "tvshows", "music", "audiobooks", "podcasts", "mixed", "homevideos", "playlists", "trailers") and AvailableLibId not in self.LibrarySyncedNames and AvailableLibId not in PendingSyncAdded:
                     LibrariesSelected += ({'Id': AvailableLibId, 'Name': AvailableLib[0]},)
+
+        if not LibrariesSelected:
+            dbio.DBCloseRO(self.ServerData['ServerId'], self.SelectLibrariesId)
+            if mode == 'AddLibrarySelection':
+                utils.Dialog.notification(heading=utils.addon_name, message="当前所有媒体库均已添加同步", icon=utils.icon, time=3000, sound=False)
+            return
 
         SelectionMenu = [x['Name'] for x in LibrariesSelected]
         SelectionMenu.insert(0, utils.Translate(33121))

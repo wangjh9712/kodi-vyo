@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Pure-stdlib Streamable HTTP (2025-06-18) MCP client and Auth Provisioner for Muvyo."""
 
+import ipaddress
 import json
 import re
 import time
@@ -11,33 +12,75 @@ import urllib.request
 try:
     from . import VYO_VERSION
 except ImportError:
-    VYO_VERSION = "12.5.5-vyo.2"
+    VYO_VERSION = "12.5.5-vyo.3"
 
 
 class MuvyoMcpError(Exception):
     """Raised when a Muvyo MCP or Admin API call fails."""
 
 
+def _is_lan_host(hostname):
+    host = (hostname or "").strip().strip("[]").lower()
+    if not host:
+        return False
+    if host == "localhost" or host.endswith(".local") or host.endswith(".lan"):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+        return ip.is_private or ip.is_loopback or ip.is_link_local
+    except ValueError:
+        return False
+
+
+def _open_url(req, timeout=15):
+    parsed = urllib.parse.urlparse(req.full_url)
+    if _is_lan_host(parsed.hostname):
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        return opener.open(req, timeout=timeout)
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+def normalize_muvyo_url(raw_input):
+    """Normalize IP / host:port / full URL into (base_url, admin_api_base, mcp_endpoint)."""
+    text = (raw_input or "").strip().rstrip("/")
+    if not text:
+        return "", "", ""
+    if "://" not in text:
+        text = f"http://{text}"
+    parsed = urllib.parse.urlparse(text)
+    if not parsed.hostname:
+        return "", "", ""
+    scheme = parsed.scheme or "http"
+    hostname = f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname
+    if parsed.port:
+        port_part = f":{parsed.port}"
+    elif scheme == "http":
+        port_part = ":7811"
+    else:
+        port_part = ""
+    base_url = f"{scheme}://{hostname}{port_part}"
+    admin_api_base = f"{base_url}/api/v1"
+    mcp_endpoint = f"{admin_api_base}/mcp"
+    return base_url, admin_api_base, mcp_endpoint
+
+
 def resolve_admin_api_base(mcp_endpoint_url="", server_base_url=""):
     """Resolve Muvyo admin API base (e.g. http://<host>:7811/api/v1)."""
     mcp = (mcp_endpoint_url or "").strip().rstrip("/")
     if mcp:
-        if mcp.endswith("/api/v1/mcp"):
-            return mcp[:-4]
-        if mcp.endswith("/api/v1"):
-            return mcp
-        parsed = urllib.parse.urlparse(mcp)
-        if parsed.hostname:
-            scheme = parsed.scheme or "http"
-            port = f":{parsed.port}" if parsed.port else ""
-            return f"{scheme}://{parsed.hostname}{port}/api/v1"
+        _, admin_base, _ = normalize_muvyo_url(mcp)
+        if admin_base:
+            return admin_base
 
     srv = (server_base_url or "").strip().rstrip("/")
     if srv:
+        if "://" not in srv:
+            srv = f"http://{srv}"
         parsed = urllib.parse.urlparse(srv)
         if parsed.hostname:
             scheme = parsed.scheme or "http"
-            return f"{scheme}://{parsed.hostname}:7811/api/v1"
+            hostname = f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname
+            return f"{scheme}://{hostname}:7811/api/v1"
 
     return ""
 
@@ -50,6 +93,95 @@ def derive_mcp_endpoint_from_server(server_base_url):
     return ""
 
 
+def _probe_emby_public(base_url, timeout=4):
+    """Probe GET <base_url>/system/info/public to verify an Emby/Vyo media server."""
+    url = (base_url or "").strip().rstrip("/")
+    if not url:
+        return False, {}
+    if "://" not in url:
+        url = f"http://{url}"
+    try:
+        st, _, raw = _http_json(f"{url}/system/info/public", method="GET", timeout=timeout)
+        if 200 <= st < 300 and raw.strip().startswith("{"):
+            info = json.loads(raw)
+            if isinstance(info, dict) and info.get("Id"):
+                return True, info
+    except Exception:
+        pass
+    return False, {}
+
+
+def discover_vyo_server_url(muvyo_base_url, custom_vyo_url="", mcp_client=None):
+    """Discover the Vyo/Emby media server URL from custom override, :7810, MCP tools, or :8096."""
+    custom = (custom_vyo_url or "").strip().rstrip("/")
+    if custom:
+        if "://" not in custom:
+            custom = f"http://{custom}"
+        ok, info = _probe_emby_public(custom, timeout=5)
+        return custom, (info if ok else {})
+
+    base = (muvyo_base_url or "").strip().rstrip("/")
+    if not base:
+        return "", {}
+    if "://" not in base:
+        base = f"http://{base}"
+    parsed = urllib.parse.urlparse(base)
+    if not parsed.hostname:
+        return "", {}
+    scheme = parsed.scheme or "http"
+    hostname = f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname
+
+    # Priority 1: built-in Vyo Emby-compatible port on the same host
+    cand_7810 = f"{scheme}://{hostname}:7810"
+    ok, info = _probe_emby_public(cand_7810, timeout=4)
+    if ok:
+        return cand_7810, info
+
+    # Priority 2: inspect Muvyo MCP config/servers for custom port or external Emby URL
+    candidates = []
+    if mcp_client is not None:
+        try:
+            cfg = mcp_client.call_tool("get_config_section", {"section": "emby"}, timeout=8)
+            raw_text = json.dumps(cfg)
+            for m in re.findall(r'"(?:port|emby_port|vyo_port|listen_port)"\s*:\s*"?(\d{2,5})"?', raw_text):
+                cand = f"{scheme}://{hostname}:{m}"
+                if cand not in candidates and cand != cand_7810:
+                    candidates.append(cand)
+            for m in re.findall(r'https?://[^"\s,}]+', raw_text):
+                cand = m.rstrip("/")
+                if cand not in candidates and cand != cand_7810:
+                    candidates.append(cand)
+        except Exception:
+            pass
+        try:
+            servers_data = mcp_client.call_tool("list_media_servers", {}, timeout=8)
+            items = servers_data.get("servers") or servers_data.get("items") or []
+            for srv in items:
+                if isinstance(srv, dict):
+                    for key in ("url", "address", "host", "base_url", "server_url"):
+                        val = str(srv.get(key) or "").strip().rstrip("/")
+                        if val:
+                            if "://" not in val:
+                                val = f"http://{val}"
+                            if val not in candidates and val != cand_7810:
+                                candidates.append(val)
+        except Exception:
+            pass
+
+    for cand in candidates:
+        ok, info = _probe_emby_public(cand, timeout=4)
+        if ok:
+            return cand, info
+
+    # Priority 3: standard Emby default port on the same host
+    cand_8096 = f"{scheme}://{hostname}:8096"
+    ok, info = _probe_emby_public(cand_8096, timeout=4)
+    if ok:
+        return cand_8096, info
+
+    return "", {}
+
+
 def _http_json(url, method="GET", payload=None, headers=None, timeout=15):
     req_headers = {"Accept": "application/json, text/event-stream"}
     if headers:
@@ -60,7 +192,7 @@ def _http_json(url, method="GET", payload=None, headers=None, timeout=15):
         req_headers.setdefault("Content-Type", "application/json")
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _open_url(req, timeout=timeout) as resp:
             status = resp.status
             resp_headers = {k.lower(): v for k, v in resp.headers.items()}
             raw = resp.read().decode("utf-8", errors="replace")
@@ -667,6 +799,19 @@ class MuvyoMcpClient:
         if subscription_id and int(subscription_id) > 0:
             args["subscription_id"] = int(subscription_id)
         res = self._parse_action(self.call_tool("propose_search_subscription", args, timeout=25), "已触发 Muvyo 立即搜索")
+        if not res["executed"] and res["proposal_id"]:
+            res = self.confirm_proposal(res["proposal_id"])
+        return res
+
+    def propose_subscription(self, title, media_type="tv", tmdb_id=None, year=None, season=1, reason="Vyo Kodi 添加订阅"):
+        args = {"title": (title or "").strip(), "media_type": media_type or "tv", "reason": reason}
+        if tmdb_id and int(tmdb_id) > 0:
+            args["tmdb_id"] = int(tmdb_id)
+        if year and str(year).isdigit():
+            args["year"] = int(year)
+        if (media_type or "tv") == "tv" and season and str(season).isdigit():
+            args["season"] = int(season)
+        res = self._parse_action(self.call_tool("propose_subscription", args, timeout=30), "已创建追更订阅")
         if not res["executed"] and res["proposal_id"]:
             res = self.confirm_proposal(res["proposal_id"])
         return res

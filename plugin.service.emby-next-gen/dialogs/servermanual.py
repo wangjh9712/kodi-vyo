@@ -1,3 +1,4 @@
+from urllib.parse import urlsplit
 import xbmc
 import xbmcgui
 from helper import utils
@@ -52,9 +53,11 @@ class ServerManual(xbmcgui.WindowXMLDialog):
                 self._error(ERROR['Empty'], utils.Translate(30617))
                 xbmc.log("EMBY.dialogs.servermanual: Server cannot be null", 3) # LOGERROR
             else:
+                raw_url = server if "://" in server else f"http://{server}"
+                has_explicit_port = urlsplit(raw_url).port is not None
                 Scheme, Hostname, Port, SubUrl = utils.get_url_info(server)
 
-                if PortInput:
+                if PortInput and (not has_explicit_port or PortInput != '8096'):
                     Port = PortInput
 
                 if ":" in Hostname:
@@ -76,7 +79,7 @@ class ServerManual(xbmcgui.WindowXMLDialog):
             self.close()
 
     def _add_editcontrol(self, x, y, height, width):
-        control = xbmcgui.ControlEdit(0, 0, 0, 0, label="", font="font13", textColor="FF52b54b", disabledColor="FF888888", focusTexture="-", noFocusTexture="-")
+        control = xbmcgui.ControlEdit(0, 0, 0, 0, label="", font="font12", textColor="FF52b54b", disabledColor="FF888888", focusTexture="-", noFocusTexture="-")
         control.setPosition(x, y)
         control.setHeight(height)
         control.setWidth(width)

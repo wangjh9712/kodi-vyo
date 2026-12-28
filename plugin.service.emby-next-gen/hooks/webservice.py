@@ -366,28 +366,34 @@ def worker_Query(WorkerNumber):  # thread by caller
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event settings", 1) # LOGDEBUG
                 continue
 
+            if args[1] == "vyo_find":
+                client.send(sendOK)
+                client.close()
+                utils.start_thread(vyo_actions.action_context_find_or_subscribe, ())
+                continue
+
             if args[1] == "vyo_upgrade":
                 client.send(sendOK)
                 client.close()
-                vyo_actions.action_upgrade_current_item()
+                utils.start_thread(vyo_actions.action_upgrade_current_item, ())
                 continue
 
             if args[1] == "vyo_refresh":
                 client.send(sendOK)
                 client.close()
-                vyo_actions.action_refresh_current_item()
+                utils.start_thread(vyo_actions.action_refresh_current_item, ())
                 continue
 
             if args[1] == "vyo_regen_strm":
                 client.send(sendOK)
                 client.close()
-                vyo_actions.action_regen_strm_current_item()
+                utils.start_thread(vyo_actions.action_regen_strm_current_item, ())
                 continue
 
             if args[1] == "vyo_diagnose":
                 client.send(sendOK)
                 client.close()
-                vyo_actions.action_diagnose_current_item()
+                utils.start_thread(vyo_actions.action_diagnose_current_item, ())
                 continue
 
             # no delay

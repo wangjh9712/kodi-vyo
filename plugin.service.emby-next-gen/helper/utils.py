@@ -89,7 +89,7 @@ enableContextGotoOptions = True
 enableContextSimilarOptions = True
 enableContextPlayRandom = True
 verifyFreeSpace = True
-verifyKodiCompanion = True
+verifyKodiCompanion = False
 SyncLiveTvOnEvents = False
 transcode_h264 = False
 transcode_hevc = False
@@ -1515,10 +1515,10 @@ def InitSettings():
     NewIcon = ""
 
     if animateicon:
-        if icon and icon != "special://home/addons/plugin.video.emby-next-gen/resources/icon-animated.gif":
+        if icon and icon != "special://home/addons/plugin.service.emby-next-gen/resources/icon-animated.gif":
             NewIcon = "animated"
 
-        icon = "special://home/addons/plugin.video.emby-next-gen/resources/icon-animated.gif"
+        icon = "special://home/addons/plugin.service.emby-next-gen/resources/icon-animated.gif"
     else:
         if icon and icon != "special://home/addons/plugin.service.emby-next-gen/resources/icon.png":
             NewIcon = "static"
@@ -1527,15 +1527,19 @@ def InitSettings():
 
     if NewIcon:
         for PluginId in ("video", "image", "audio", "service"):
+            AddonXmlPath = f"special://home/addons/plugin.{PluginId}.emby-next-gen/addon.xml"
+            if not xbmcvfs.exists(AddonXmlPath):
+                continue
+
             if DebugLog: xbmc.log("EMBY.helper.utils (DEBUG): Toggle icon", 1) # LOGINFO
-            AddonXml = readFileString(f"special://home/addons/plugin.{PluginId}.emby-next-gen/addon.xml")
+            AddonXml = readFileString(AddonXmlPath)
 
             if NewIcon == "static":
                 AddonXml = AddonXml.replace("resources/icon-animated.gif", "resources/icon.png")
             else:
                 AddonXml = AddonXml.replace("resources/icon.png", "resources/icon-animated.gif")
 
-            writeFile(f"special://home/addons/plugin.{PluginId}.emby-next-gen/addon.xml", AddonXml)
+            writeFile(AddonXmlPath, AddonXml)
 
     displayMessage *= 1000
     newContentTime *= 1000

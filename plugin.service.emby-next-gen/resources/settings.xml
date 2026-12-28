@@ -1,6 +1,98 @@
 <?xml version="1.0" ?>
 <settings version="1">
     <section id="plugin.service.emby-next-gen">
+        <category id="muvyo" label="33900" help="">
+            <group id="1" label="33901">
+                <setting id="muvyo_login" label="33902" type="action" help="33903">
+                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_login)</data>
+                    <level>0</level>
+                    <control type="button" format="action"/>
+                </setting>
+                <setting id="muvyo_managelibs" label="33904" type="action" help="33905">
+                    <data>NotifyAll(plugin.service.emby-next-gen,managelibsselection)</data>
+                    <level>0</level>
+                    <control type="button" format="action"/>
+                </setting>
+                <setting id="muvyo_test" label="33906" type="action" help="33907">
+                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_test)</data>
+                    <level>0</level>
+                    <control type="button" format="action"/>
+                </setting>
+                <setting id="muvyo_scan" label="33908" type="action" help="33909">
+                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_scan)</data>
+                    <level>0</level>
+                    <control type="button" format="action"/>
+                </setting>
+                <setting id="muvyo_url" label="33910" type="string" help="33911">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+                <setting id="muvyo_vyo_url" label="33912" type="string" help="33913">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+                <setting id="muvyo_username" label="33918" type="string" help="33919">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+                <setting id="muvyo_endpoint" label="33914" type="string" help="33915">
+                    <level>2</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+                <setting id="muvyo_api_key" label="33916" type="string" help="33917">
+                    <level>2</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <hidden>true</hidden>
+                    </control>
+                </setting>
+                <setting id="muvyo_key_id" label="33920" type="string" help="">
+                    <level>0</level>
+                    <visible>false</visible>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+            </group>
+            <group id="2" label="33921">
+                <setting id="muvyo_auto_sync" label="33922" type="boolean" help="33923">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="muvyo_tmdb_integration" label="33924" type="boolean" help="33925">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="muvyo_setup_tmdb" label="33926" type="action" help="33927">
+                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_setup_tmdb)</data>
+                    <level>0</level>
+                    <control type="button" format="action"/>
+                </setting>
+            </group>
+        </category>
         <category id="general" label="33649" help="">
             <group id="1" label="33649">
                 <setting id="manageserver" label="30614" type="action" help="33307">
@@ -17,65 +109,6 @@
                     <data>NotifyAll(plugin.service.emby-next-gen,factoryreset)</data>
                     <level>0</level>
                     <control type="button" format="action"/>
-                </setting>
-            </group>
-        </category>
-        <category id="muvyo" label="Vyo / Muvyo" help="">
-            <group id="1" label="Muvyo 认证与连接">
-                <setting id="muvyo_login" label="使用 Vyo 账号一键登录并签发专属 Key" type="action" help="">
-                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_login)</data>
-                    <level>0</level>
-                    <control type="button" format="action"/>
-                </setting>
-                <setting id="muvyo_test" label="测试 Muvyo MCP 连接" type="action" help="">
-                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_test)</data>
-                    <level>0</level>
-                    <control type="button" format="action"/>
-                </setting>
-                <setting id="muvyo_scan" label="立即触发 Vyo 媒体库扫描与同步" type="action" help="">
-                    <data>NotifyAll(plugin.service.emby-next-gen,muvyo_scan)</data>
-                    <level>0</level>
-                    <control type="button" format="action"/>
-                </setting>
-                <setting id="muvyo_endpoint" label="Muvyo MCP 地址（留空自动推导）" type="string" help="">
-                    <level>0</level>
-                    <default/>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string"/>
-                </setting>
-                <setting id="muvyo_api_key" label="Muvyo MCP Key" type="string" help="">
-                    <level>0</level>
-                    <default/>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string">
-                        <hidden>true</hidden>
-                    </control>
-                </setting>
-                <setting id="muvyo_username" label="Vyo / Muvyo 用户名" type="string" help="">
-                    <level>0</level>
-                    <default/>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string"/>
-                </setting>
-                <setting id="muvyo_key_id" label="Muvyo Key ID" type="string" help="">
-                    <level>0</level>
-                    <visible>false</visible>
-                    <default/>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string"/>
-                </setting>
-                <setting id="muvyo_auto_sync" label="入库完成后自动触发 Kodi 增量同步" type="boolean" help="">
-                    <level>0</level>
-                    <default>true</default>
-                    <control type="toggle"/>
                 </setting>
             </group>
         </category>
@@ -2551,7 +2584,7 @@
                 </setting>
                 <setting label="33799" id="verifyKodiCompanion" type="boolean" help="33800">
                     <level>3</level>
-                    <default>true</default>
+                    <default>false</default>
                     <control type="toggle"/>
                 </setting>
                 <setting id="databasevacuummanual" label="33436" type="action" help="334078">

@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='UTF-8' standalone="yes"?>
-<addon id="plugin.service.emby-next-gen" name="Vyo for Kodi (Emby Next Gen)" version="12.5.5-vyo.2" provider-name="quickmic / Vyo">
+<addon id="plugin.service.emby-next-gen" name="Vyo for Kodi (Emby Next Gen)" version="12.5.5-vyo.3" provider-name="quickmic / Vyo">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
     <extension point="xbmc.service" library="service.py" />
     <extension point="xbmc.python.pluginsource" library="vyo_plugin.py">
-        <provides>video</provides>
+        <provides>video audio image</provides>
     </extension>
     <extension point="kodi.context.item">
         <menu id="kodi.core.main">
@@ -108,23 +108,31 @@
                 <label>33797</label>
                 <visible>[String.IsEqual(Window(10000).Property(EmbyPlayRandom),True) + [String.IsEqual(ListItem.DBTYPE,"musicvideo") | String.IsEqual(ListItem.DBTYPE,"episode") | String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season")]]</visible>
             </item>
+            <item library="service.py" args="vyo_find">
+                <label>33930</label>
+                <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode") | String.StartsWith(ListItem.FolderPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.FileNameAndPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.Path,"plugin://plugin.video.themoviedb.helper")]</visible>
+            </item>
             <menu>
-                <label>Vyo / Muvyo</label>
+                <label>33900</label>
+                <item library="service.py" args="vyo_find">
+                    <label>33930</label>
+                    <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode") | String.StartsWith(ListItem.FolderPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.FileNameAndPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.Path,"plugin://plugin.video.themoviedb.helper")]</visible>
+                </item>
                 <item library="service.py" args="vyo_upgrade">
-                    <label>Vyo 洗版升级（全网搜更高质量）</label>
-                    <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode")]</visible>
+                    <label>33931</label>
+                    <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode") | String.StartsWith(ListItem.FolderPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.FileNameAndPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.Path,"plugin://plugin.video.themoviedb.helper")]</visible>
                 </item>
                 <item library="service.py" args="vyo_refresh">
-                    <label>Vyo 局部刷新入库</label>
-                    <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode")]</visible>
+                    <label>33932</label>
+                    <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode") | String.StartsWith(ListItem.FolderPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.FileNameAndPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.Path,"plugin://plugin.video.themoviedb.helper")]</visible>
                 </item>
                 <item library="service.py" args="vyo_regen_strm">
-                    <label>Vyo 重新生成 STRM</label>
-                    <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode")]</visible>
+                    <label>33933</label>
+                    <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode") | String.StartsWith(ListItem.FolderPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.FileNameAndPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.Path,"plugin://plugin.video.themoviedb.helper")]</visible>
                 </item>
                 <item library="service.py" args="vyo_diagnose">
-                    <label>Vyo 播放诊断</label>
-                    <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode")]</visible>
+                    <label>33934</label>
+                    <visible>[String.IsEqual(ListItem.DBTYPE,"movie") | String.IsEqual(ListItem.DBTYPE,"tvshow") | String.IsEqual(ListItem.DBTYPE,"season") | String.IsEqual(ListItem.DBTYPE,"episode") | String.StartsWith(ListItem.FolderPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.FileNameAndPath,"plugin://plugin.video.themoviedb.helper") | String.StartsWith(ListItem.Path,"plugin://plugin.video.themoviedb.helper")]</visible>
                 </item>
             </menu>
         </menu>
