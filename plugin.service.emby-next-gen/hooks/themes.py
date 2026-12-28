@@ -295,7 +295,7 @@ def PlaybackStart(PlayKodiType, PlayKodiId):
                     "QueueableMediaTypes": ["Audio", "Video", "Photo"],
                     "CanSeek": True,
                     "IsPaused": False,
-                    "ItemId": int(ThemeLoading["EmbyId"]),
+                    "ItemId": utils.safe_emby_id(ThemeLoading["EmbyId"]),
                     "MediaSourceId": ThemeLoading["MediaSourceId"],
                     "PlaySessionId": PlaySessionId,
                     "PositionTicks": StartTimeTicks,

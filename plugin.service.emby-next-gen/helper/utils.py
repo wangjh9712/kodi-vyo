@@ -536,14 +536,57 @@ def image_url_decode(url, KeepUrlParams=False):
 
     return imagePath.replace("image://emby@", "")
 
-def set_Artwork_Overlay(Text, ImageUrl):
-    OverlayText = image_text_encode(Text)
+def safe_emby_id(val):
+    if isinstance(val, int):
+        return val
+    s = str(val or "").strip()
+    if s.isdigit():
+        return int(s)
+    return s
 
-    if ImageUrl:
-        Temp = ImageUrl.split("-")
-        return f"{'-'.join(Temp[:5])}-{OverlayText}-{'-'.join(Temp[6:])}"
+def parse_picture_token(token):
+    """Parse p-{EmbyId}-{Index}-{ArtType}-{Tag}-{Overlay}-{Filename} using rsplit to allow hyphens in EmbyId."""
+    if not token:
+        return None
+    token = token.split("|", 1)[0]
+    has_download = token.endswith("-download")
+    core = token[:-9] if has_download else token
+    if not core.startswith("p-"):
+        return None
+    parts = core[2:].rsplit("-", 5)
+    if len(parts) != 6:
+        return None
+    filename = f"{parts[5]}-download" if has_download else parts[5]
+    return (parts[0], parts[1], parts[2], parts[3], parts[4], filename)
 
-    return ""
+def set_Artwork_Overlay(Text, ImageUrl, Encoded=False):
+    OverlayText = Text if Encoded else image_text_encode(Text)
+
+    if not ImageUrl:
+        return ""
+
+    if ImageUrl.startswith("image://"):
+        urlFilename = ImageUrl.rsplit("/", 1)[1]
+        decoded = image_url_decode(ImageUrl, False)
+        if "/" not in decoded:
+            return ImageUrl
+        prefix, token = decoded.rsplit("/", 1)
+        parsed = parse_picture_token(token)
+        if not parsed:
+            return ImageUrl
+        emby_id, idx, art, tag, _, fname = parsed
+        new_decoded = f"{prefix}/p-{emby_id}-{idx}-{art}-{tag}-{OverlayText}-{fname}"
+        return image_url_encode(new_decoded, urlFilename)
+
+    if "/" in ImageUrl:
+        prefix, token = ImageUrl.rsplit("/", 1)
+        parsed = parse_picture_token(token)
+        if parsed:
+            emby_id, idx, art, tag, _, fname = parsed
+            return f"{prefix}/p-{emby_id}-{idx}-{art}-{tag}-{OverlayText}-{fname}"
+
+    Temp = ImageUrl.split("-")
+    return f"{'-'.join(Temp[:5])}-{OverlayText}-{'-'.join(Temp[6:])}"
 
 # url encode text
 def image_text_encode(Text):
@@ -1801,7 +1844,13 @@ def refresh_DynamicNode():
         refresh_widgets(True)
         refresh_widgets(False)
 
+_FakeKodiIdMap = {}
+_FakeKodiIdRev = {}
+_FakeKodiIdNext = 1900000000
+
 def set_EmbyId_ServerId_by_Fake_KodiId(EmbyId, ServerId): # Maximum value is 2147483648
+    global _FakeKodiIdNext
+
     if ServerId in EmbyServerIds:
         ServerIndex = EmbyServerIds.index(ServerId) + 1
     else:
@@ -1811,19 +1860,36 @@ def set_EmbyId_ServerId_by_Fake_KodiId(EmbyId, ServerId): # Maximum value is 214
     FakeIndex = 0
 
     for Index, Value in enumerate(MappingIds.values()):
-        if str(EmbyId).startswith(Value):
+        if EmbyFakeId.startswith(Value):
             EmbyFakeId = EmbyFakeId.replace(Value, "", 1)
             FakeIndex = Index + 1
             break
 
-    KodiId = ServerIndex * 100000000 + FakeIndex * 10000000 + int(EmbyFakeId)
-    return KodiId
+    if EmbyFakeId.isdigit() and int(EmbyFakeId) < 10000000:
+        KodiId = ServerIndex * 100000000 + FakeIndex * 10000000 + int(EmbyFakeId)
+        return KodiId
+
+    key = (str(EmbyId), ServerId)
+    if key in _FakeKodiIdRev:
+        return _FakeKodiIdRev[key]
+
+    kodi_id = _FakeKodiIdNext
+    _FakeKodiIdNext += 1
+    if _FakeKodiIdNext > 2147480000:
+        _FakeKodiIdNext = 1900000000
+    _FakeKodiIdMap[kodi_id] = key
+    _FakeKodiIdRev[key] = kodi_id
+    return kodi_id
 
 def get_EmbyId_ServerId_by_Fake_KodiId(KodiId):
     KodiId = int(KodiId)
+
+    if KodiId in _FakeKodiIdMap:
+        return _FakeKodiIdMap[KodiId]
+
     ServerNumber = KodiId // 100000000
 
-    if ServerNumber <= 0: # not an EmbyId
+    if ServerNumber <= 0 or ServerNumber > len(EmbyServerIds): # not an EmbyId
         return 0, ""
 
     Remain = KodiId % 100000000

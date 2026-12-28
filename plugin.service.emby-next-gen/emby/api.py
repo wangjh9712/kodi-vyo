@@ -223,6 +223,14 @@ class API:
                 del Items
 
     def async_get_Items_Ids(self, ItemsQueue, Ids, Dynamic, Basic, ProcessProgressId, LibraryId, MediaType, Extra, BusyFunction, UserData):
+        try:
+            self._async_get_Items_Ids_inner(ItemsQueue, Ids, Dynamic, Basic, ProcessProgressId, LibraryId, MediaType, Extra, BusyFunction, UserData)
+        except Exception as Error:
+            xbmc.log(f"EMBY.emby.api: async_get_Items_Ids error: {Error}", 3) # LOGERROR
+        finally:
+            ItemsQueue.put("QUIT")
+
+    def _async_get_Items_Ids_inner(self, ItemsQueue, Ids, Dynamic, Basic, ProcessProgressId, LibraryId, MediaType, Extra, BusyFunction, UserData):
         if utils.DebugLog: xbmc.log("EMBY.emby.api (DEBUG): THREAD: --->[ load Item by Ids ]", 1) # LOGDEBUG
         CounterFound = 0
         ItemsSorted = ()
@@ -387,7 +395,6 @@ class API:
             ItemsQueue.put(ItemsSorted)
             del ItemsSorted
 
-        ItemsQueue.put("QUIT")
         if utils.DebugLog: xbmc.log("EMBY.emby.api (DEBUG): THREAD: ---<[ load Item by Ids ]", 1) # LOGDEBUG
 
     def async_throttle_queries(self, Index, ProcessProgressId):
@@ -500,6 +507,14 @@ class API:
         return RecommendationsItems
 
     def async_get_Items(self, Request, ItemsQueue, Params, ProcessProgressId, CustomLimit, BusyFunction):
+        try:
+            self._async_get_Items_inner(Request, ItemsQueue, Params, ProcessProgressId, CustomLimit, BusyFunction)
+        except Exception as Error:
+            xbmc.log(f"EMBY.emby.api: async_get_Items error: {Error}", 3) # LOGERROR
+        finally:
+            ItemsQueue.put("QUIT")
+
+    def _async_get_Items_inner(self, Request, ItemsQueue, Params, ProcessProgressId, CustomLimit, BusyFunction):
         if utils.DebugLog: xbmc.log("EMBY.emby.api (DEBUG): THREAD: --->[ load Items ]", 1) # LOGDEBUG
         Index = 0
         ItemCounter = 0
@@ -572,15 +587,16 @@ class API:
                             if CompareChar < "a" or CompareChar > "z":
                                 Payload['Items'].append(Item)
 
-            ParentId = int(Params.get("ParentId", 0) or 0)
-            ParentIdStr = str(ParentId)
+            RawParentId = Params.get("ParentId")
+            ParentIdStr = str(RawParentId).strip() if RawParentId not in (None, "", 0, "0") else ""
+            hasParent = bool(ParentIdStr) and (not ParentIdStr.lstrip("-").isdigit() or int(ParentIdStr) >= 1)
             isMixed = False
 
-            if ParentIdStr in self.ViewItems:
+            if ParentIdStr and ParentIdStr in self.ViewItems:
                 isMixed = self.ViewItems[ParentIdStr][1] == "mixed"
 
             # MusicArtist is not unique for MusicVideo and Audio, verify subcontent (e.g. used by dynamic nodes -> root node or mixed content libraries)
-            if 'Items' in Payload and Payload['Items'] and ContentSupported and (ParentId < 1 or isMixed):
+            if 'Items' in Payload and Payload['Items'] and ContentSupported and (not hasParent or isMixed):
                 VerifyContent = False
                 ParamsCheck = {}
 
@@ -615,7 +631,6 @@ class API:
 
             if DirectItems:
                 if utils.SystemShutdown or not Payload:
-                    ItemsQueue.put("QUIT")
                     del Payload  # release memory
                     if utils.DebugLog: xbmc.log("EMBY.emby.api (DEBUG): THREAD: ---<[ load Items ] (latest / no items found or shutdown)", 1) # LOGDEBUG
                     return
@@ -625,7 +640,6 @@ class API:
                 ItemCounter += ReceivedItems
             else:
                 if utils.SystemShutdown or 'Items' not in Payload or not Payload['Items']:
-                    ItemsQueue.put("QUIT")
                     del Payload  # release memory
                     if utils.DebugLog: xbmc.log("EMBY.emby.api (DEBUG): THREAD: ---<[ load Items ] (no items found or shutdown)", 1) # LOGDEBUG
                     return
@@ -637,17 +651,14 @@ class API:
             del Payload  # release memory
 
             if ReceivedItems < Limit:
-                ItemsQueue.put("QUIT")
                 if utils.DebugLog: xbmc.log(f"EMBY.emby.api (DEBUG): THREAD: ---<[ load Items ] Limit: {Limit} / ReceivedItems: {ReceivedItems}", 1) # LOGDEBUG
                 return
 
             if CustomLimit:
-                ItemsQueue.put("QUIT")
                 if utils.DebugLog: xbmc.log("EMBY.emby.api (DEBUG): THREAD: ---<[ load Items ] (limit reached)", 1) # LOGDEBUG
                 return
 
             if not self.async_throttle_queries(Index, ProcessProgressId):
-                ItemsQueue.put("QUIT")
                 if utils.DebugLog: xbmc.log("EMBY.emby.api (DEBUG): THREAD: ---<[ load Items ] (throttle)", 1) # LOGDEBUG
                 return
 
@@ -1207,13 +1218,13 @@ def update_sessioninfo(EmbySessionInfo, EventName, PlaylistKodi, PlaylistEmby, P
                     else: # EmbyId not found
                         continue
 
-                PlaylistEmby[PlaylistIndex] = {"Id": int(EmbyId), "PlaylistItemId": str(PlaylistIndex)}
+                PlaylistEmby[PlaylistIndex] = {"Id": utils.safe_emby_id(EmbyId), "PlaylistItemId": str(PlaylistIndex)}
 
             else:
                 URL = utils.image_url_decode(PlaylistKodiItem["KodiFile"], False)
                 URL = URL.replace("http://127.0.0.1:57342", "").replace("dav://127.0.0.1:57342", "")
                 MetaData = metadata.load_MetaData(URL, True, False)
-                PlaylistEmby[PlaylistIndex] = {"Id": int(MetaData["EmbyId"]), "PlaylistItemId": str(PlaylistIndex)}
+                PlaylistEmby[PlaylistIndex] = {"Id": utils.safe_emby_id(MetaData["EmbyId"]), "PlaylistItemId": str(PlaylistIndex)}
 
         for EmbyDB in EmbyDBs:
             dbio.DBCloseRO(EmbyDB, "Playlist_Add")

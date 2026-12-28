@@ -183,6 +183,19 @@ def worker_Query(WorkerNumber):  # thread by caller
             return
 
         client = Data
+        try:
+            _handle_query(WorkerNumber, client)
+        except Exception as Error:
+            xbmc.log(f"EMBY.hooks.webservice: worker_Query/{WorkerNumber} error: {Error}", 3) # LOGERROR
+            try:
+                client.close()
+            except Exception:
+                pass
+        del client
+
+    if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: ---<[ worker_Query/{WorkerNumber} ] not running", 1) # LOGDEBUG
+
+def _handle_query(WorkerNumber, client):
         client.settimeout(None)
         data = client.recv(16384).decode()
         if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice: [ worker_Query/{WorkerNumber} ] Incoming Data: {data}", 1) # LOGDEBUG
@@ -191,7 +204,7 @@ def worker_Query(WorkerNumber):  # thread by caller
         if IncomingData[0] in ("PROPFIND", "PROPPATCH", "MKCOL", "COPY", "MOVE", "DELETE", "LOCK", "UNLOCK"): # webdav methodS, currently not supported
             client.send(sendHeadNotImplemented)
             client.close()
-            continue
+            return
 
         # events by event.py
         if IncomingData[0] == "EVENT":
@@ -203,198 +216,198 @@ def worker_Query(WorkerNumber):  # thread by caller
                 client.close()
                 context.specials()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event specials", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "multiversion":
                 client.send(sendOK)
                 client.close()
                 context.multiversion()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event multiversion", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "playrandom":
                 client.send(sendOK)
                 client.close()
                 context.playrandom()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event playrandom", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "gotoshow":
                 client.send(sendOK)
                 client.close()
                 context.gotoshow()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event gotoshow", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "gotoseason":
                 client.send(sendOK)
                 client.close()
                 context.gotoseason()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event gotoseason", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "gotoalbum":
                 client.send(sendOK)
                 client.close()
                 context.gotoalbum()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event gotoalbum", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "gotoartist":
                 client.send(sendOK)
                 client.close()
                 context.gotoartist()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event gotoartist", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "gotoalbumartist":
                 client.send(sendOK)
                 client.close()
                 context.gotoalbumartist()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event gotoalbumartist", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "similarshow":
                 client.send(sendOK)
                 client.close()
                 context.similar("Series")
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event similarshow", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "similarartist":
                 client.send(sendOK)
                 client.close()
                 context.similar("Artist")
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event similarartist", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "similaralbum":
                 client.send(sendOK)
                 client.close()
                 context.similar("MusicAlbum")
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event similaralbum", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "similarmusicvideo":
                 client.send(sendOK)
                 client.close()
                 context.similar("MusicVideo")
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event similarmusicvideo", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "similarmovie":
                 client.send(sendOK)
                 client.close()
                 context.similar("Movie")
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event similarmovie", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "download":
                 client.send(sendOK)
                 client.close()
                 context.download()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event download", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "deletedownload":
                 client.send(sendOK)
                 client.close()
                 context.deletedownload()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event deletedownload", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "record":
                 client.send(sendOK)
                 client.close()
                 context.Record()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event record", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "addremoteclient":
                 client.send(sendOK)
                 client.close()
                 context.add_remoteclients()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event addremoteclient", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "removeremoteclient":
                 client.send(sendOK)
                 client.close()
                 context.delete_remoteclients()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event removeremoteclient", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "watchtogether":
                 client.send(sendOK)
                 client.close()
                 context.watchtogether()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event watchtogether", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "remoteplay":
                 client.send(sendOK)
                 client.close()
                 context.remoteplay()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event remoteplay", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "refreshitem":
                 client.send(sendOK)
                 client.close()
                 context.refreshitem()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event refreshitem", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "deleteitem":
                 client.send(sendOK)
                 client.close()
                 context.deleteitem()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event deleteitem", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "favorites":
                 client.send(sendOK)
                 client.close()
                 context.favorites()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event favorites", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "settings":
                 client.send(sendOK)
                 client.close()
                 xbmc.executebuiltin('Addon.OpenSettings(plugin.service.emby-next-gen)')
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event settings", 1) # LOGDEBUG
-                continue
+                return
 
             if args[1] == "vyo_find":
                 client.send(sendOK)
                 client.close()
                 utils.start_thread(vyo_actions.action_context_find_or_subscribe, ())
-                continue
+                return
 
             if args[1] == "vyo_upgrade":
                 client.send(sendOK)
                 client.close()
                 utils.start_thread(vyo_actions.action_upgrade_current_item, ())
-                continue
+                return
 
             if args[1] == "vyo_refresh":
                 client.send(sendOK)
                 client.close()
                 utils.start_thread(vyo_actions.action_refresh_current_item, ())
-                continue
+                return
 
             if args[1] == "vyo_regen_strm":
                 client.send(sendOK)
                 client.close()
                 utils.start_thread(vyo_actions.action_regen_strm_current_item, ())
-                continue
+                return
 
             if args[1] == "vyo_diagnose":
                 client.send(sendOK)
                 client.close()
                 utils.start_thread(vyo_actions.action_diagnose_current_item, ())
-                continue
+                return
 
             # no delay
             params = args[2]
@@ -413,21 +426,21 @@ def worker_Query(WorkerNumber):  # thread by caller
                 pluginmenu.Search(Handle, params.get('id'), params.get('parentid'), params.get('content'), ServerId, params.get('libraryid'), params.get('contentsupported', ""))
                 client.send(sendOK)
                 client.close()
-                continue
+                return
 
             if mode == 'settings':  # Simple commands
                 client.send(sendOK)
                 client.close()
                 xbmc.executebuiltin('Addon.OpenSettings(plugin.service.emby-next-gen)')
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event settings", 1) # LOGDEBUG
-                continue
+                return
 
             if mode == 'managelibsselection':  # Simple commands
                 client.send(sendOK)
                 client.close()
                 pluginmenu.select_managelibs()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event managelibsselection", 1) # LOGDEBUG
-                continue
+                return
 
             if mode == 'texturecache':  # Simple commands
                 client.send(sendOK)
@@ -439,35 +452,35 @@ def worker_Query(WorkerNumber):  # thread by caller
                     pluginmenu.cache_textures()
 
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event texturecache", 1) # LOGDEBUG
-                continue
+                return
 
             if mode == 'databasereset':  # Simple commands
                 client.send(sendOK)
                 client.close()
                 pluginmenu.databasereset()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event databasereset", 1) # LOGDEBUG
-                continue
+                return
 
             if mode == 'nodesreset':  # Simple commands
                 client.send(sendOK)
                 client.close()
                 utils.nodesreset()
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event nodesreset", 1) # LOGDEBUG
-                continue
+                return
 
             if mode == 'skinreload':  # Simple commands
                 client.send(sendOK)
                 client.close()
                 xbmc.executebuiltin('ReloadSkin()')
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event skinreload", 1) # LOGDEBUG
-                continue
+                return
 
             if mode == 'play':
                 client.send(sendOK)
                 client.close()
                 playerops.PlayEmby(True, (params.get('item'),), "PlayNow", -1, -1, utils.EmbyServers[ServerId].ServerData, utils.EmbyServers[ServerId].API, 0)
                 if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: [ worker_Query/{WorkerNumber} ] event play", 1) # LOGDEBUG
-                continue
+                return
 
             # wait for loading
             if mode == 'browse':
@@ -476,7 +489,7 @@ def worker_Query(WorkerNumber):  # thread by caller
                 if query not in ("NodesDynamic", "NodesSynced"):
                     if not wait_for_Embyserver(client, ServerId, None):
                         client.close()
-                        continue
+                        return
 
                 if query:
                     pluginmenu.browse(Handle, params.get('id'), query, params.get('parentid'), params.get('content'), ServerId, params.get('libraryid'), params.get('contentsupported', ""), params.get('SearchTerm', ""))
@@ -501,7 +514,7 @@ def worker_Query(WorkerNumber):  # thread by caller
 
             client.send(sendOK)
             client.close()
-            continue
+            return
 
         # Detect content type
         isPicture = False
@@ -544,8 +557,6 @@ def worker_Query(WorkerNumber):  # thread by caller
         client.close()
         del client
         del IncomingData
-
-    if utils.DebugLog: xbmc.log(f"EMBY.hooks.webservice (DEBUG): THREAD: ---<[ worker_Query/{WorkerNumber} ] not running", 1) # LOGDEBUG
 
 def LoadISO(MetaData, client): # native content
     player.MultiselectionDone = True
@@ -1105,7 +1116,7 @@ def set_QueuedPlayingItem(MetaData, PlaySessionId):
             "QueueableMediaTypes": ["Audio", "Video", "Photo"],
             "CanSeek": True,
             "IsPaused": False,
-            "ItemId": int(MetaData["EmbyId"]),
+            "ItemId": utils.safe_emby_id(MetaData["EmbyId"]),
             "MediaSourceId": MetaData["MediaSources"][MetaData["SelectionIndexMediaSource"]][0]["Id"],
             "PositionTicks": 0,
             "RunTimeTicks": 0,

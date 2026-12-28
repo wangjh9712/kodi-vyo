@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Automatic TMDb Helper / Arctic Fuse 3 player integration for Vyo / Muvyo."""
+"""Automatic TMDb Helper / Arctic Fuse 3 player integration for Muvyo."""
 
 import json
 
@@ -13,7 +13,7 @@ PLAYER_DIR = f"special://profile/addon_data/{TMDB_HELPER_ID}/players/"
 PLAYER_PATH = f"{PLAYER_DIR}vyo.json"
 
 VYO_PLAYER_DATA = {
-    "name": "Vyo / Muvyo 找资源入库",
+    "name": "Muvyo 找资源入库",
     "plugin": "plugin.service.emby-next-gen",
     "priority": 100,
     "is_resolvable": "false",
@@ -80,7 +80,7 @@ def ensure_tmdb_helper_integration(force_default=False, silent=True):
     if not _is_tmdb_helper_installed():
         if not silent:
             xbmcgui.Dialog().ok(
-                "Vyo 联动配置",
+                "Muvyo 联动配置",
                 "未检测到 TMDb Helper 插件（plugin.video.themoviedb.helper）。\n请先安装 Arctic Fuse 3 皮肤及其依赖 TMDb Helper 后重试。",
             )
         return False
@@ -110,15 +110,15 @@ def ensure_tmdb_helper_integration(force_default=False, silent=True):
 
         if not silent:
             xbmcgui.Dialog().ok(
-                "Vyo 联动配置完成",
-                "已打通 Arctic Fuse 3 / TMDb Helper 与 Vyo：\n"
+                "Muvyo 联动配置完成",
+                "已打通 Arctic Fuse 3 / TMDb Helper 与 Muvyo：\n"
                 "1. 已入库影片点击播放将直接调用 Kodi 本地库秒播；\n"
-                "2. 未入库影片点击播放（或按菜单键选择「Vyo 找资源 / 转存入库 / 订阅」）"
+                "2. 未入库影片点击播放（或按菜单键选择「Muvyo 找资源 / 转存 / 订阅」）"
                 "将直接通过 Muvyo 全网找资源转存或添加自动追更订阅。",
             )
         return True
     except Exception as err:
         _log(f"failed to configure TMDb Helper integration: {err}", xbmc.LOGWARNING)
         if not silent:
-            xbmcgui.Dialog().ok("Vyo 联动配置失败", str(err))
+            xbmcgui.Dialog().ok("Muvyo 联动配置失败", str(err))
         return False

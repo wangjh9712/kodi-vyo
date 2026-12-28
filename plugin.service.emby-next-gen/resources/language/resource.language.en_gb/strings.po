@@ -3760,7 +3760,7 @@ msgid "Favorite Audio"
 msgstr ""
 
 msgctxt "#33900"
-msgid "Vyo / Muvyo"
+msgid "Muvyo"
 msgstr ""
 
 msgctxt "#33901"
@@ -3768,35 +3768,35 @@ msgid "Account & Single Sign-On"
 msgstr ""
 
 msgctxt "#33902"
-msgid "One-Click Sign In to Muvyo & Vyo Media Library"
+msgid "Sign In to Muvyo & Auto-Import Libraries"
 msgstr ""
 
 msgctxt "#33903"
-msgid "Sign in once with your Muvyo account to automatically issue an isolated MCP Key, connect the built-in Vyo media server, and select libraries to sync."
+msgid "Sign in once with your Muvyo account to automatically issue an isolated MCP Key and import all Muvyo media libraries."
 msgstr ""
 
 msgctxt "#33904"
-msgid "Select Synced Vyo Media Libraries"
+msgid "Manage Synced Muvyo Libraries"
 msgstr ""
 
 msgctxt "#33905"
-msgid "Add, update, repair, or remove Vyo / Emby media libraries synced to Kodi."
+msgid "Add, update, repair, or remove Muvyo media libraries synced to Kodi."
 msgstr ""
 
 msgctxt "#33906"
-msgid "Test Muvyo & Vyo Connection"
+msgid "Test Muvyo Connection"
 msgstr ""
 
 msgctxt "#33907"
-msgid "Verify Muvyo MCP connectivity, transfer targets, and connected Vyo media server status."
+msgid "Verify Muvyo MCP connectivity, transfer targets, and media library status."
 msgstr ""
 
 msgctxt "#33908"
-msgid "Scan Vyo Library & Sync to Kodi"
+msgid "Scan & Sync Muvyo Library"
 msgstr ""
 
 msgctxt "#33909"
-msgid "Trigger a server-side Vyo media library scan and incremental sync into Kodi."
+msgid "Trigger a server-side Muvyo media library scan and incremental sync into Kodi."
 msgstr ""
 
 msgctxt "#33910"
@@ -3808,11 +3808,11 @@ msgid "Base URL of your Muvyo server (default port 7811)."
 msgstr ""
 
 msgctxt "#33912"
-msgid "Vyo Media Server Address (leave empty for auto :7810)"
+msgid "Media Server Address (leave empty for auto :7810)"
 msgstr ""
 
 msgctxt "#33913"
-msgid "Optional override for Vyo Emby-compatible media port (auto-discovered on port 7810 when empty)."
+msgid "Optional override for the built-in media port (auto-discovered on port 7810 when empty)."
 msgstr ""
 
 msgctxt "#33914"
@@ -3828,15 +3828,15 @@ msgid "Muvyo MCP Key"
 msgstr ""
 
 msgctxt "#33917"
-msgid "Isolated per-device MCP API key minted for Vyo Kodi."
+msgid "Isolated per-device MCP API key minted for Muvyo Kodi."
 msgstr ""
 
 msgctxt "#33918"
-msgid "Vyo / Muvyo Username"
+msgid "Muvyo Username"
 msgstr ""
 
 msgctxt "#33919"
-msgid "Username shared by Muvyo and Vyo media server."
+msgid "Username for your Muvyo account."
 msgstr ""
 
 msgctxt "#33920"
@@ -3852,7 +3852,7 @@ msgid "Auto-sync Kodi library after ingestion completes"
 msgstr ""
 
 msgctxt "#33923"
-msgid "Automatically scan Vyo library and incrementally sync Kodi when a Muvyo transfer finishes ingesting."
+msgid "Automatically scan Muvyo library and incrementally sync Kodi when a transfer finishes ingesting."
 msgstr ""
 
 msgctxt "#33924"
@@ -3860,7 +3860,7 @@ msgid "Auto-configure TMDb Helper / Arctic Fuse 3 player"
 msgstr ""
 
 msgctxt "#33925"
-msgid "Install Vyo player into TMDb Helper so TMDB recommendations and searches play local library items first or search Muvyo resources automatically."
+msgid "Install Muvyo player into TMDb Helper so TMDB recommendations and searches play local library items first or search Muvyo resources automatically."
 msgstr ""
 
 msgctxt "#33926"
@@ -3868,25 +3868,25 @@ msgid "Configure TMDb Helper / Skin Integration Now"
 msgstr ""
 
 msgctxt "#33927"
-msgid "Write Vyo player file and set TMDb Helper default movie/episode fallback player to Vyo."
+msgid "Write Muvyo player file and set TMDb Helper default movie/episode fallback player to Muvyo."
 msgstr ""
 
 msgctxt "#33930"
-msgid "Vyo: Find Resources / Transfer & Subscribe"
+msgid "Muvyo: Find Resources / Transfer / Subscribe"
 msgstr ""
 
 msgctxt "#33931"
-msgid "Vyo: Upgrade Quality (Compare & Transfer)"
+msgid "Muvyo: Upgrade Quality"
 msgstr ""
 
 msgctxt "#33932"
-msgid "Vyo: Scan & Sync Library"
+msgid "Muvyo: Refresh Library"
 msgstr ""
 
 msgctxt "#33933"
-msgid "Vyo: Regenerate STRM"
+msgid "Muvyo: Regenerate STRM"
 msgstr ""
 
 msgctxt "#33934"
-msgid "Vyo: Diagnose Playback"
+msgid "Muvyo: Diagnose Playback"
 msgstr ""

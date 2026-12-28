@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Video/audio/image plugin entry point for Vyo / Muvyo inside Emby for Kodi Next Gen."""
+"""Video plugin entry point for Muvyo."""
 
 import json
 import socket
@@ -130,45 +130,38 @@ def render_root():
         icon="DefaultTVShows.png",
     )
     _add_dir(
-        "选择 / 管理 Vyo 同步媒体库",
-        _url("managelibs"),
-        is_folder=False,
-        plot="添加、更新、修复或移除同步到 Kodi 的 Vyo 媒体库",
-        icon="DefaultAddSource.png",
-    )
-    _add_dir(
-        "立即扫描 Vyo 媒体库并同步",
+        "立即扫描并同步媒体库",
         _url("scan"),
         is_folder=False,
         plot="触发 Muvyo 媒体库扫描并增量同步到 Kodi",
         icon="DefaultAddonsUpdates.png",
     )
     _add_dir(
-        "一键登录 Muvyo 并绑定 Vyo 媒体库",
+        "登录 Muvyo 并自动导入媒体库",
         _url("login"),
         is_folder=False,
-        plot="只需登录一次 Muvyo，自动签发专属 Key 并绑定 Vyo 媒体服务",
+        plot="只需登录一次 Muvyo，自动签发专属密钥并导入全部媒体库",
         icon="DefaultUser.png",
     )
     _add_dir(
         "配置 TMDb Helper / 皮肤搜索推荐联动",
         _url("setup_tmdb"),
         is_folder=False,
-        plot="打通 Arctic Fuse 3 皮肤 TMDB 推荐与搜索到 Vyo 播放/找资源入库",
+        plot="打通 Arctic Fuse 3 皮肤 TMDB 推荐与搜索到 Muvyo 播放/找资源入库",
         icon="DefaultAddonVideo.png",
     )
     _add_dir(
-        "测试 Muvyo 与 Vyo 连接状态",
+        "测试 Muvyo 连接状态",
         _url("test"),
         is_folder=False,
-        plot="检查 Muvyo MCP 服务连通性与 Vyo 媒体服务在线状态",
+        plot="检查 Muvyo MCP 服务连通性与媒体服务在线状态",
         icon="DefaultIconInfo.png",
     )
     _add_dir(
         "插件设置",
         _url("settings"),
         is_folder=False,
-        plot="打开 Vyo for Kodi 设置",
+        plot="打开 Muvyo 设置",
         icon="DefaultAddon.png",
     )
     xbmcplugin.endOfDirectory(HANDLE)
@@ -195,7 +188,10 @@ def render_tonight():
             )
         xbmcplugin.endOfDirectory(HANDLE)
     except Exception as err:
-        xbmcgui.Dialog().ok("今晚看什么获取失败", str(err))
+        if actions._is_auth_error(err):
+            actions._prompt_relogin_on_auth_error(err)
+        else:
+            xbmcgui.Dialog().ok("今晚看什么获取失败", str(err))
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
 
 
@@ -223,7 +219,10 @@ def render_subscriptions():
             )
         xbmcplugin.endOfDirectory(HANDLE)
     except Exception as err:
-        xbmcgui.Dialog().ok("订阅列表获取失败", str(err))
+        if actions._is_auth_error(err):
+            actions._prompt_relogin_on_auth_error(err)
+        else:
+            xbmcgui.Dialog().ok("订阅列表获取失败", str(err))
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
 
 
@@ -258,10 +257,13 @@ def main():
             title = params.get("title") or ""
             try:
                 res = client.propose_search_subscription(subscription_id=sub_id)
-                xbmcgui.Dialog().notification("Vyo 订阅补齐", res.get("message") or f"已触发《{title}》搜索", xbmcgui.NOTIFICATION_INFO, 4000)
+                xbmcgui.Dialog().notification("Muvyo 订阅补齐", res.get("message") or f"已触发《{title}》搜索", xbmcgui.NOTIFICATION_INFO, 4000)
                 actions.start_ingestion_tracker(client, title, subscription_id=sub_id)
             except Exception as err:
-                xbmcgui.Dialog().ok("触发订阅搜索失败", str(err))
+                if actions._is_auth_error(err):
+                    actions._prompt_relogin_on_auth_error(err)
+                else:
+                    xbmcgui.Dialog().ok("触发订阅搜索失败", str(err))
     elif action == "tmdb_play":
         payload = {
             "media_type": params.get("media_type") or "movie",

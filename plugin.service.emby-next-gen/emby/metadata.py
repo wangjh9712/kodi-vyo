@@ -30,17 +30,18 @@ def load_MetaData(Payload, isPicture, isAudio):
         else:
             Data = Data[3]
 
-        Data = Data.split("-") # MetaData
+        parsed = utils.parse_picture_token(Data)
 
-        if len(Data) < 7:
+        if not parsed or parsed[2] not in EmbyArtworkIDs:
             xbmc.log(f"EMBY.hooks.webservice: Invalid picture {PayloadMod}", 2) # LOGERROR
             return {}
 
         ServerId = PayloadSplit[2]
-        EmbyId = Data[1]
-        MetaData['Overlay'] = utils.image_text_decode(Data[5])
-        _, Format = utils.get_MimeType(Data[6])
-        MetaData.update({'ImageIndex': Data[2], 'ImageType': EmbyArtworkIDs[Data[3]], 'ImageTag': Data[4], 'KodiType': "picture", 'Format': Format})
+        EmbyId, ImageIndex, ArtKey, ImageTag, OverlayEnc, Filename = parsed
+        MetaData['Overlay'] = utils.image_text_decode(OverlayEnc)
+        _, Format = utils.get_MimeType(Filename)
+        MetaData.update({'ImageIndex': ImageIndex, 'ImageType': EmbyArtworkIDs[ArtKey], 'ImageTag': ImageTag, 'KodiType': "picture", 'Format': Format})
+        MediaTypeKey = "p"
     else:
         if isAudio:
             MetaData["PlayerId"] = 0
@@ -53,6 +54,7 @@ def load_MetaData(Payload, isPicture, isAudio):
         ServerId = PayloadSplit[-6]
         Data = PayloadSplit[-2]
         Data = Data.split("-")
+        MediaTypeKey = Data[0]
         Data[4] = bytes.fromhex(Data[4]).decode('utf-8')
         MetaData.update({'KodiId': Data[1], 'KodiFileId': Data[2]})
 
@@ -155,5 +157,5 @@ def load_MetaData(Payload, isPicture, isAudio):
                             elif SubtitleStreamInfoIndex == 5:
                                 MediaSources[Index][3][SubtitleStreamIndex]['Forced'] = bool(int(SubtitleStreamInfo))
 
-    MetaData.update({'MediaSources': MediaSources, 'Payload': Payload, 'KodiType': MediaIdMapping[Data[0]], 'ServerId': ServerId, 'EmbyId': EmbyId, 'MediaType': Data[0], "DelayedContentSet": False, "SelectionIndexMediaSource": 0, "SelectionIndexVideoStream": 0, "SelectionIndexAudioStream": 0, "SelectionIndexSubtitleStream": -1})
+    MetaData.update({'MediaSources': MediaSources, 'Payload': Payload, 'KodiType': MediaIdMapping[MediaTypeKey], 'ServerId': ServerId, 'EmbyId': EmbyId, 'MediaType': MediaTypeKey, "DelayedContentSet": False, "SelectionIndexMediaSource": 0, "SelectionIndexVideoStream": 0, "SelectionIndexAudioStream": 0, "SelectionIndexSubtitleStream": -1})
     return MetaData

@@ -23,8 +23,60 @@ from .mcp_client import (
 )
 
 
+AUTH_FILE = f"special://profile/addon_data/{ADDON_ID}/muvyo_auth.json"
+_AUTH_DIR = f"special://profile/addon_data/{ADDON_ID}/"
+
+
 def _addon():
     return xbmcaddon.Addon(ADDON_ID)
+
+
+def _load_auth_state():
+    """Load persisted Muvyo auth credentials from muvyo_auth.json (immune to AddonSettings overwrite)."""
+    try:
+        if xbmcvfs.exists(AUTH_FILE):
+            f = xbmcvfs.File(AUTH_FILE)
+            raw = f.read()
+            f.close()
+            if raw:
+                data = json.loads(raw)
+                if isinstance(data, dict):
+                    return data
+    except Exception as err:
+        _log(f"failed to read {AUTH_FILE}: {err}", xbmc.LOGWARNING)
+    return {}
+
+
+def _save_auth_state(state):
+    """Persist Muvyo auth credentials to muvyo_auth.json."""
+    try:
+        if not xbmcvfs.exists(_AUTH_DIR):
+            xbmcvfs.mkdirs(_AUTH_DIR)
+        f = xbmcvfs.File(AUTH_FILE, "w")
+        try:
+            f.write(json.dumps(state, ensure_ascii=False, indent=2))
+        finally:
+            f.close()
+        return True
+    except Exception as err:
+        _log(f"failed to write {AUTH_FILE}: {err}", xbmc.LOGERROR)
+        return False
+
+
+def _is_auth_error(err):
+    msg = str(err or "")
+    return any(tok in msg for tok in ("401", "403", "Key 无效"))
+
+
+def _prompt_relogin_on_auth_error(err):
+    dlg = xbmcgui.Dialog()
+    if dlg.yesno(
+        "Muvyo MCP Key 已失效",
+        f"{err}\n\n是否现在重新登录 Muvyo 并自动刷新专属 Key？",
+    ):
+        action_login()
+        return True
+    return False
 
 
 def _notify(title, msg, icon=xbmcgui.NOTIFICATION_INFO, ms=4000):
@@ -65,13 +117,17 @@ def _first_emby_server_url():
 
 
 def get_configured_muvyo_url():
-    addon = _addon()
-    raw = (addon.getSetting("muvyo_url") or "").strip()
+    auth = _load_auth_state()
+    raw = str(auth.get("muvyo_url") or "").strip()
+    if not raw:
+        raw = (_addon().getSetting("muvyo_url") or "").strip()
     if raw:
         base_url, _, _ = normalize_muvyo_url(raw)
         if base_url:
             return base_url
-    ep = (addon.getSetting("muvyo_endpoint") or "").strip()
+    ep = str(auth.get("endpoint") or "").strip()
+    if not ep:
+        ep = (_addon().getSetting("muvyo_endpoint") or "").strip()
     if ep:
         base_url, _, _ = normalize_muvyo_url(ep)
         if base_url:
@@ -86,8 +142,10 @@ def get_configured_muvyo_url():
 
 
 def get_configured_endpoint():
-    addon = _addon()
-    ep = (addon.getSetting("muvyo_endpoint") or "").strip()
+    auth = _load_auth_state()
+    ep = str(auth.get("endpoint") or "").strip()
+    if not ep and not auth:
+        ep = (_addon().getSetting("muvyo_endpoint") or "").strip()
     if ep:
         return ep
     base_url = get_configured_muvyo_url()
@@ -97,20 +155,27 @@ def get_configured_endpoint():
     return ""
 
 
+def _get_configured_api_key():
+    auth = _load_auth_state()
+    api_key = str(auth.get("api_key") or "").strip()
+    if not api_key and not auth:
+        api_key = (_addon().getSetting("muvyo_api_key") or "").strip()
+    return api_key
+
+
 def get_client(prompt_if_missing=True):
-    addon = _addon()
     endpoint = get_configured_endpoint()
-    api_key = (addon.getSetting("muvyo_api_key") or "").strip()
+    api_key = _get_configured_api_key()
     if not endpoint or not api_key:
         if prompt_if_missing:
             dlg = xbmcgui.Dialog()
             if dlg.yesno(
-                "Vyo / Muvyo 未登录",
-                "尚未配置 Muvyo 登录凭据。\n是否现在一键登录 Muvyo 并自动绑定 Vyo 媒体库？",
+                "Muvyo 未登录",
+                "尚未配置 Muvyo 登录凭据。\n是否现在登录 Muvyo 并自动导入媒体库？",
             ):
                 if action_login():
                     endpoint = get_configured_endpoint()
-                    api_key = (_addon().getSetting("muvyo_api_key") or "").strip()
+                    api_key = _get_configured_api_key()
                 else:
                     return None
             else:
@@ -378,35 +443,58 @@ def connect_vyo_media_server(vyo_url, username, password):
         if srv.ServerData["ServerId"] not in utils.EmbyServerIds:
             utils.EmbyServerIds.append(srv.ServerData["ServerId"])
 
-        # Refresh views first so we can report library count immediately
+        # Refresh views first so we can auto-import all real libraries
         try:
             srv.Views.update_views()
         except Exception as err:
             _log(f"initial update_views warning: {err}", xbmc.LOGWARNING)
 
         lib_count = len(srv.Views.ViewItems)
-        # Keep Firstrun=True so KodiStartSync opens AddLibrarySelection for the user
-        srv.Firstrun = True
+        # Disable Emby's manual AddLibrarySelection wizard and auto-import all Muvyo libraries
+        srv.Firstrun = False
         srv.start()
+
+        added_count = 0
+        try:
+            for _ in range(50):
+                if getattr(srv.library, "SettingsLoaded", False):
+                    break
+                xbmc.sleep(100)
+            if getattr(srv.library, "SettingsLoaded", False) and hasattr(srv.library, "queue_all_libraries_for_sync"):
+                added_count = srv.library.queue_all_libraries_for_sync()
+        except Exception as err:
+            _log(f"auto-import libraries warning: {err}", xbmc.LOGWARNING)
 
         return {
             "ok": True,
             "server_id": srv.ServerData["ServerId"],
-            "server_name": srv.ServerData.get("ServerName") or "Vyo",
+            "server_name": srv.ServerData.get("ServerName") or "Muvyo",
             "vyo_url": vyo_url,
             "libraries_count": lib_count,
+            "added_count": added_count,
         }
     except Exception as err:
         _log(f"connect_vyo_media_server error: {err}", xbmc.LOGERROR)
-        return {"ok": False, "message": f"绑定 Vyo 媒体服务异常：{err}"}
+        return {"ok": False, "message": f"绑定 Muvyo 媒体服务异常：{err}"}
 
 
 def action_login():
-    """Unified single sign-on: mint 'Vyo Kodi' MCP Key AND bind Vyo media server in one step."""
+    """Unified single sign-on: mint 'Muvyo Kodi' MCP Key AND auto-import all media libraries."""
     dlg = xbmcgui.Dialog()
     addon = _addon()
+    auth = _load_auth_state()
 
     default_url = get_configured_muvyo_url() or "http://"
+    default_username = str(auth.get("username") or addon.getSetting("muvyo_username") or "").strip()
+    custom_vyo_url = str(addon.getSetting("muvyo_vyo_url") or auth.get("vyo_url") or "").strip()
+    prev_key_id = str(auth.get("key_id") or "").strip()
+    if not prev_key_id and not auth:
+        prev_key_id = (addon.getSetting("muvyo_key_id") or "").strip()
+
+    # Close AddonSettings BEFORE prompting/saving so Kodi never flushes stale settings.xml back
+    xbmc.executebuiltin("Dialog.Close(addonsettings,true)")
+    xbmc.sleep(300)
+
     raw_input = dlg.input("Muvyo 服务地址（例如 http://IP:7811）", defaultt=default_url)
     if not raw_input or not raw_input.strip():
         return False
@@ -416,23 +504,22 @@ def action_login():
         dlg.ok("地址无效", "无法解析 Muvyo 地址，请输入例如 http://IP:7811 或 IP:7811")
         return False
 
-    username = dlg.input("Vyo / Muvyo 用户名", defaultt=(addon.getSetting("muvyo_username") or ""))
+    username = dlg.input("Muvyo 用户名", defaultt=default_username)
     if username is None or not username.strip():
         return False
     username = username.strip()
 
-    password = dlg.input("Vyo / Muvyo 密码", option=xbmcgui.ALPHANUM_HIDE_INPUT)
+    password = dlg.input("Muvyo 密码", option=xbmcgui.ALPHANUM_HIDE_INPUT)
     if password is None:
         return False
 
-    prev_key_id = (addon.getSetting("muvyo_key_id") or "").strip()
-    _notify("Vyo", "正在登录 Muvyo 并签发专属 Key…", ms=2500)
+    _notify("Muvyo", "正在登录 Muvyo 并签发专属 Key…", ms=2500)
     res = provision_named_key(
         admin_api_base=admin_base,
         username=username,
         password=password,
         previous_key_id=prev_key_id,
-        preferred_name="Vyo Kodi",
+        preferred_name="Muvyo Kodi",
     )
 
     if res.get("requires_2fa"):
@@ -445,7 +532,7 @@ def action_login():
             password=password,
             totp_code=totp,
             previous_key_id=prev_key_id,
-            preferred_name="Vyo Kodi",
+            preferred_name="Muvyo Kodi",
         )
 
     if not res.get("ok"):
@@ -453,39 +540,47 @@ def action_login():
         return False
 
     final_endpoint = res.get("endpoint") or default_mcp_ep
+    _save_auth_state(
+        {
+            "muvyo_url": muvyo_base_url,
+            "vyo_url": custom_vyo_url,
+            "endpoint": final_endpoint,
+            "api_key": res["api_key"],
+            "key_id": res.get("key_id") or "",
+            "username": username,
+        }
+    )
     addon.setSetting("muvyo_url", muvyo_base_url)
-    addon.setSetting("muvyo_endpoint", final_endpoint)
-    addon.setSetting("muvyo_api_key", res["api_key"])
-    addon.setSetting("muvyo_key_id", res.get("key_id") or "")
     addon.setSetting("muvyo_username", username)
 
-    # Auto-discover and bind Vyo Emby-compatible media server using the same credentials
+    # Auto-discover and bind built-in media server using the same credentials
     client = MuvyoMcpClient(final_endpoint, res["api_key"])
-    custom_vyo_url = (addon.getSetting("muvyo_vyo_url") or "").strip()
-    _notify("Vyo", "正在自动发现并连接 Vyo 媒体服务…", ms=2500)
+    _notify("Muvyo", "正在自动连接媒体服务并导入媒体库…", ms=2500)
     vyo_url, _ = discover_vyo_server_url(muvyo_base_url, custom_vyo_url=custom_vyo_url, mcp_client=client)
 
     if vyo_url:
         vyo_res = connect_vyo_media_server(vyo_url, username, password)
         if vyo_res.get("ok"):
-            _notify(
-                "Vyo 登录并绑定成功",
-                f"已连接 {vyo_res['server_name']}（共 {vyo_res['libraries_count']} 个媒体库），请选择要同步的媒体库",
-                ms=5000,
-            )
+            added = int(vyo_res.get("added_count") or 0)
+            total = int(vyo_res.get("libraries_count") or 0)
+            if added > 0:
+                msg = f"已自动导入并开始同步 {added} 个媒体库"
+            else:
+                msg = f"已连接媒体服务（共 {total} 个媒体库）"
+            _notify("Muvyo 登录成功", msg, ms=5000)
         else:
             dlg.ok(
-                "MCP 登录成功，但 Vyo 媒体服务连接失败",
+                "MCP 登录成功，但媒体服务连接失败",
                 f"Muvyo MCP 已成功连接并签发专属 Key。\n"
-                f"但连接 Vyo 媒体服务（{vyo_url}）失败：{vyo_res.get('message')}\n\n"
-                f"可在插件设置「Vyo 媒体服务地址」中手动指定端口后重新登录。",
+                f"但连接媒体服务（{vyo_url}）失败：{vyo_res.get('message')}\n\n"
+                f"可在插件设置「媒体服务地址」中手动指定端口后重新登录。",
             )
     else:
         dlg.ok(
-            "MCP 登录成功，未自动发现 Vyo 媒体服务",
+            "MCP 登录成功，未自动发现媒体服务",
             "Muvyo MCP 已成功连接并签发专属 Key。\n"
-            "但在同主机 7810 / 8096 端口未检测到 Vyo 媒体服务。\n"
-            "请在插件设置「Vyo 媒体服务地址」中填写地址后重试。",
+            "但在同主机 7810 / 8096 端口未检测到媒体服务。\n"
+            "请在插件设置「媒体服务地址」中填写地址后重试。",
         )
 
     if (addon.getSetting("muvyo_tmdb_integration") or "true").lower() == "true":
@@ -499,6 +594,7 @@ def action_test_connection():
         return
     dlg = xbmcgui.Dialog()
     lines = []
+    auth_err = None
     try:
         info = client.test_connection()
         targets = info.get("targets") or []
@@ -510,6 +606,8 @@ def action_test_connection():
             lines.extend(target_lines)
     except Exception as err:
         lines.append(f"Muvyo MCP：失败（{err}）")
+        if _is_auth_error(err):
+            auth_err = err
 
     lines.append("")
     try:
@@ -519,20 +617,22 @@ def action_test_connection():
         if servers:
             for srv in servers:
                 sd = srv.ServerData or {}
-                s_name = sd.get("ServerName") or "Vyo"
+                s_name = sd.get("ServerName") or "Muvyo"
                 s_url = sd.get("ManualAddress") or sd.get("ServerUrl") or ""
                 total_views = len(getattr(srv.Views, "ViewItems", {}) or {})
                 synced_libs = len(getattr(srv.library, "LibrarySyncedNames", {}) or {})
                 state = "在线" if getattr(srv, "Online", False) else "离线"
-                lines.append(f"Vyo 媒体服务：{s_name}（{state}）")
+                lines.append(f"媒体服务：{s_name}（{state}）")
                 lines.append(f"媒体服务地址：{s_url}")
                 lines.append(f"媒体库状态：已同步 {synced_libs} / 共 {total_views} 个")
         else:
-            lines.append("Vyo 媒体服务：未绑定（请执行一键登录 Muvyo 并绑定 Vyo 媒体库）")
+            lines.append("媒体服务：未绑定（请执行登录 Muvyo 并自动导入媒体库）")
     except Exception:
-        lines.append("Vyo 媒体服务：无法从当前进程读取实时状态，请从插件设置触发测试。")
+        lines.append("媒体服务：无法从当前进程读取实时状态，请从插件设置触发测试。")
 
-    dlg.ok("Muvyo 与 Vyo 连接状态", "\n".join(lines))
+    dlg.ok("Muvyo 连接状态", "\n".join(lines))
+    if auth_err:
+        _prompt_relogin_on_auth_error(auth_err)
 
 
 def _transfer_picked_resource(
@@ -695,10 +795,13 @@ def action_search_and_transfer(initial_query=""):
             auto_play_prompt=bool(chosen_tmdb_id),
         )
     except MuvyoMcpError as err:
-        dlg.ok("Vyo 搜片失败", str(err))
+        if _is_auth_error(err):
+            _prompt_relogin_on_auth_error(err)
+        else:
+            dlg.ok("Muvyo 搜片失败", str(err))
     except Exception as err:
         _log(f"search_and_transfer error: {err}", xbmc.LOGERROR)
-        dlg.ok("Vyo 搜片异常", str(err))
+        dlg.ok("Muvyo 搜片异常", str(err))
 
 
 def action_tmdb_play_or_ingest(
@@ -890,10 +993,13 @@ def action_tmdb_play_or_ingest(
         else:
             action_search_and_transfer(search_key)
     except MuvyoMcpError as err:
-        dlg.ok("Vyo 找资源失败", str(err))
+        if _is_auth_error(err):
+            _prompt_relogin_on_auth_error(err)
+        else:
+            dlg.ok("Muvyo 找资源失败", str(err))
     except Exception as err:
         _log(f"action_tmdb_play_or_ingest error: {err}", xbmc.LOGERROR)
-        dlg.ok("Vyo 联动异常", str(err))
+        dlg.ok("Muvyo 联动异常", str(err))
 
 
 def _parse_url_query_params(*urls):
@@ -1021,7 +1127,10 @@ def action_upgrade_current_item():
             media_type=media_type,
         )
     except Exception as err:
-        dlg.ok("Vyo 洗版失败", str(err))
+        if _is_auth_error(err):
+            _prompt_relogin_on_auth_error(err)
+        else:
+            dlg.ok("Muvyo 洗版失败", str(err))
 
 
 def action_refresh_current_item():
@@ -1031,12 +1140,15 @@ def action_refresh_current_item():
         return
     title, _, _ = _current_listitem_meta()
     try:
-        _notify("Vyo 刷新", f"正在触发 Vyo 媒体库扫描（{title or '全部'}）…", ms=3000)
+        _notify("Muvyo 刷新", f"正在触发媒体库扫描（{title or '全部'}）…", ms=3000)
         res = client.trigger_library_scan("media_library")
-        _notify("Vyo 刷新已触发", res.get("message") or "已触发扫描", ms=4000)
+        _notify("Muvyo 刷新已触发", res.get("message") or "已触发扫描", ms=4000)
         trigger_emby_incremental_sync()
     except Exception as err:
-        xbmcgui.Dialog().ok("Vyo 刷新失败", str(err))
+        if _is_auth_error(err):
+            _prompt_relogin_on_auth_error(err)
+        else:
+            xbmcgui.Dialog().ok("Muvyo 刷新失败", str(err))
 
 
 def action_regen_strm_current_item():
@@ -1049,12 +1161,15 @@ def action_regen_strm_current_item():
     if not dlg.yesno("重新生成 STRM", f"确认触发 Muvyo 重新生成 STRM 并刷新媒体库吗？\n当前条目：{title or '全部'}"):
         return
     try:
-        _notify("Vyo STRM", "正在提交 STRM 重建任务…", ms=3000)
-        res = client.regenerate_strm(reason=f"Vyo Kodi 重建 STRM：{title}")
-        _notify("Vyo STRM", res.get("message") or "已提交重建任务", ms=4500)
+        _notify("Muvyo STRM", "正在提交 STRM 重建任务…", ms=3000)
+        res = client.regenerate_strm(reason=f"Muvyo Kodi 重建 STRM：{title}")
+        _notify("Muvyo STRM", res.get("message") or "已提交重建任务", ms=4500)
         trigger_emby_incremental_sync()
     except Exception as err:
-        dlg.ok("STRM 重建失败", str(err))
+        if _is_auth_error(err):
+            _prompt_relogin_on_auth_error(err)
+        else:
+            dlg.ok("STRM 重建失败", str(err))
 
 
 def action_diagnose_current_item():
@@ -1065,7 +1180,7 @@ def action_diagnose_current_item():
     title, _, _ = _current_listitem_meta()
     dlg = xbmcgui.Dialog()
     try:
-        _notify("Vyo 播放诊断", f"正在诊断《{title or '近期播放'}》…", ms=2500)
+        _notify("Muvyo 播放诊断", f"正在诊断《{title or '近期播放'}》…", ms=2500)
         diag = client.diagnose_playback(keyword=title or None)
         lines = [
             f"诊断对象：{title or '近期全局'}",
@@ -1078,9 +1193,12 @@ def action_diagnose_current_item():
             lines.extend([f"- {c}" for c in diag["causes"]])
         if diag.get("latest_failure"):
             lines.append(f"\n最近一次失败：{diag['latest_failure']}")
-        dlg.textviewer("Vyo 播放诊断", "\n".join(lines))
+        dlg.textviewer("Muvyo 播放诊断", "\n".join(lines))
     except Exception as err:
-        dlg.ok("Vyo 诊断失败", str(err))
+        if _is_auth_error(err):
+            _prompt_relogin_on_auth_error(err)
+        else:
+            dlg.ok("Muvyo 诊断失败", str(err))
 
 
 def action_trigger_scan():
@@ -1089,7 +1207,10 @@ def action_trigger_scan():
         return
     try:
         res = client.trigger_library_scan("media_library")
-        _notify("Vyo 媒体库扫描", res.get("message") or "已触发扫描", ms=4000)
+        _notify("Muvyo 媒体库扫描", res.get("message") or "已触发扫描", ms=4000)
         trigger_emby_incremental_sync()
     except Exception as err:
-        xbmcgui.Dialog().ok("触发扫描失败", str(err))
+        if _is_auth_error(err):
+            _prompt_relogin_on_auth_error(err)
+        else:
+            xbmcgui.Dialog().ok("触发扫描失败", str(err))

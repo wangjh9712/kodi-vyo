@@ -513,8 +513,8 @@ def ServersConnect():
             Counter += 1
         if not utils.SystemShutdown:
             if utils.Dialog.yesno(
-                "Vyo for Kodi",
-                "尚未绑定 Vyo 媒体库。\n是否现在一键登录 Muvyo（自动配置搜片转存并同步 Vyo 媒体库）？",
+                "Muvyo",
+                "尚未登录 Muvyo。\n是否现在登录 Muvyo 并自动导入媒体库？",
                 autoclose=45000,
             ):
                 from vyo import actions as vyo_actions
@@ -578,20 +578,13 @@ def setup():
     xbmc.executebuiltin('ReplaceWindow(10000)')
     utils.refreshskin = False
 
-    # Clean installation
+    # Clean installation: default to Add-on playback mode silently without Emby's prompt
     if not utils.MinimumSetup:
-        value = utils.Dialog.yesno(heading=utils.Translate(30511), message=utils.Translate(33035), nolabel=utils.Translate(33036), yeslabel=utils.Translate(33037))
-
-        if value:
-            utils.set_settings_bool('useDirectPaths', True)
-            utils.Dialog.ok(heading=utils.addon_name, message=utils.Translate(33145))
-        else:
-            utils.set_settings_bool('useDirectPaths', False)
-
+        utils.set_settings_bool('useDirectPaths', False)
         utils.update_mode_settings()
         xbmc.log(f"EMBY.hooks.monitor: Add-on playback: {utils.useDirectPaths == '0'}", 1) # LOGINFO
         utils.set_settings('MinimumSetup', utils.MinimumVersion)
-        xmls.sources() # verify sources.xml
+        xmls.sources() # clean legacy sources.xml entries
 
         if xmls.advanced_settings(): # verify advancedsettings.xml
             return False
@@ -690,6 +683,10 @@ def StartUp():
             utils.start_thread(ServersConnect, ())
 
         utils.NextGenOnline.set()
+        try:
+            xmls.sources()
+        except Exception:
+            pass
         utils.start_thread(init_widget_refresh, ())
         if (utils.Addon.getSetting("muvyo_tmdb_integration") or "true").lower() == "true":
             from vyo import tmdb_helper as vyo_tmdb_helper

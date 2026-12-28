@@ -418,7 +418,7 @@ def PlayerCommands():
                         PlaylistEmby[2] = PlayingItem["EmbyServer"].API.session_playing(PlayingItem["EmbySessionData"], PlaylistKodi[2], PlaylistEmby[2], playerops.PlaylistsPosition[2])
                         EmbyPlaying = True
                         playerops.AVStarted = True
-                        playerops.EmbyIdPlaying = int(MetaData["EmbyId"])
+                        playerops.EmbyIdPlaying = utils.safe_emby_id(MetaData["EmbyId"])
 
                         with utils.SafeLock(playerops.AVStartedCondition):
                             playerops.AVStartedCondition.notify_all()
@@ -896,7 +896,7 @@ def play_Trailer(EmbyServer):
             "QueueableMediaTypes": ["Audio", "Video", "Photo"],
             "CanSeek": True,
             "IsPaused": False,
-            "ItemId": int(Trailers[0]["Id"]),
+            "ItemId": utils.safe_emby_id(Trailers[0]["Id"]),
             "MediaSourceId": MediaSourceId,
             "PlaySessionId": PlaySessionId,
             "PositionTicks": 0,
@@ -1096,7 +1096,7 @@ def load_queuePlayingItem():
             QueuedPlayingItem["CreditsPositionTicks"] = 0
 
         playerops.AVStarted = False
-        playerops.EmbyIdPlaying = int(QueuedPlayingItem["EmbySessionData"]['ItemId'])
+        playerops.EmbyIdPlaying = utils.safe_emby_id(QueuedPlayingItem["EmbySessionData"]['ItemId'])
 
         with utils.SafeLock(playerops.AVStartedCondition):
             playerops.AVStartedCondition.notify_all()

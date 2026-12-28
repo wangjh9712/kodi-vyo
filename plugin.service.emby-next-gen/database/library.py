@@ -873,6 +873,24 @@ class Library:
                     if utils.DebugLog: xbmc.log(f"EMBY.database.library (DEBUG): --<[ {self.LibraryAddId} ] worker library empty", 1) # LOGDEBUG
                     return
 
+                # Prune duplicate vlib-* virtual views when real non-vlib libraries exist
+                has_real_libs = any(
+                    not str(x[0]).startswith("vlib-") and str(x[0]) not in ("999999999", "999999998")
+                    for x in AddedLibraries
+                ) or any(not str(k).startswith("vlib-") for k in self.Views.ViewItems)
+
+                if has_real_libs:
+                    vlib_rows = [row for row in AddedLibraries if str(row[0]).startswith("vlib-")]
+                    if vlib_rows:
+                        SQLs_prune = self.open_EmbyDBRW(self.LibraryAddId, False)
+                        for vrow in vlib_rows:
+                            xbmc.log(f"EMBY.database.library: Pruning duplicate virtual view from LibraryAdd: {vrow[0]} / {vrow[1]}", 1) # LOGINFO
+                            SQLs_prune["emby"].remove_LibraryAdd(vrow[0], vrow[1], vrow[2], vrow[3])
+                        self.close_EmbyDBRW(self.LibraryAddId, SQLs_prune)
+                        AddedLibraries = [row for row in AddedLibraries if not str(row[0]).startswith("vlib-")]
+                        if not AddedLibraries:
+                            return
+
                 if not self.open_Worker(self.LibraryAddId):
                     return
 
@@ -1447,6 +1465,112 @@ class Library:
         if LibraryIdsAdd and not LibraryIdsRemove:
             utils.start_thread(self.worker_library_add, ())
 
+    def queue_all_libraries_for_sync(self):
+        """Auto-queue all unsynced real video libraries for sync without manual selection dialogs."""
+        cache.reset()
+        embydb = dbio.DBOpenRO(self.ServerData['ServerId'], self.SelectLibrariesId)
+        PendingSyncAdded = embydb.get_LibraryAdd_EmbyLibraryIds()
+        dbio.DBCloseRO(self.ServerData['ServerId'], self.SelectLibrariesId)
+
+        AvailableLibs = copy.Object(self.Views.ViewItems)
+        has_real_libs = any(not str(k).startswith("vlib-") for k in AvailableLibs)
+        LibraryIdsAdd = []
+
+        for AvailableLibId, AvailableLib in list(AvailableLibs.items()):
+            if has_real_libs and str(AvailableLibId).startswith("vlib-"):
+                continue
+            if (
+                AvailableLib[1] in ("movies", "musicvideos", "tvshows", "mixed", "homevideos")
+                and AvailableLibId not in self.LibrarySyncedNames
+                and AvailableLibId not in PendingSyncAdded
+            ):
+                LibraryIdsAdd.append(AvailableLibId)
+
+        if not LibraryIdsAdd:
+            # Ensure any already-queued libraries resume syncing
+            utils.start_thread(self.worker_library_add, ())
+            return 0
+
+        SQLs = self.open_EmbyDBRW(self.SelectLibrariesId, True)
+        syncGlobalVideoContent = any(
+            AvailableLibs[lib_id][1] in ("movies", "tvshows", "mixed", "musicvideos", "trailers")
+            for lib_id in LibraryIdsAdd
+            if lib_id in AvailableLibs
+        )
+        for LibrarySyncedId, _, LibrarySyncedEmbyType, _ in self.LibrarySynced:
+            if (LibrarySyncedId == "999999999" and LibrarySyncedEmbyType == "Person") or (
+                LibrarySyncedId == "999999998" and LibrarySyncedEmbyType == "Video"
+            ):
+                syncGlobalVideoContent = False
+
+        if syncGlobalVideoContent:
+            SQLs["emby"].add_LibraryAdd("999999999", "shared", "Person", "video")
+            SQLs["emby"].add_LibraryAdd("999999998", "shared", "Video", "none")
+
+        for LibraryId in LibraryIdsAdd:
+            if LibraryId not in self.Views.ViewItems:
+                continue
+            ViewData = self.Views.ViewItems[LibraryId]
+            library_type = ViewData[1]
+            library_name = ViewData[0]
+
+            if library_type == 'mixed':
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "MusicGenre", "video,music")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "MusicArtist", "video,music")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Genre", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Tag", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Studio", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Movie", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Video", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Series", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Season", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Episode", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "MusicVideo", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "MusicAlbum", "music")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Audio", "music")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "BoxSet", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Folder", "none")
+            elif library_type == 'movies':
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Genre", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Tag", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Studio", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Movie", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "BoxSet", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Folder", "none")
+            elif library_type == 'musicvideos':
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "MusicGenre", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "MusicArtist", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Tag", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Studio", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "MusicVideo", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "BoxSet", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Folder", "none")
+            elif library_type == 'homevideos':
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "PhotoAlbum", "none")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Genre", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Tag", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Studio", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Video", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Photo", "none")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "BoxSet", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Folder", "none")
+            elif library_type == 'tvshows':
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Tag", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Studio", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Genre", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Series", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Season", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Episode", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "BoxSet", "video")
+                SQLs["emby"].add_LibraryAdd(LibraryId, library_name, "Folder", "none")
+
+            xbmc.log(f"EMBY.database.library: ---[ Auto-queued library: {LibraryId} / {library_name} ({library_type}) ]", 1) # LOGINFO
+
+        SQLs["emby"].update_LastIncrementalSync(utils.currenttime())
+        self.close_EmbyDBRW(self.SelectLibrariesId, SQLs)
+        utils.start_thread(self.worker_library_add, ())
+        return len(LibraryIdsAdd)
+
     def refresh_boxsets(self):  # threaded by caller
         if utils.DebugLog: xbmc.log(f"EMBY.database.library (DEBUG): -->[ Emby server {self.ServerData['ServerId']}: refresh_boxsets ]", 1) # LOGDEBUG
         utils.close_dialog(10146) # addoninformation
@@ -1518,7 +1642,9 @@ class Library:
 
         # Sort Channels by ChannelId
         for Channel in ChannelsUnsorted:
-            ChannelsSortedbyId[int(Channel["Id"])] = Channel
+            cid = str(Channel["Id"])
+            sort_key = (0, int(cid)) if cid.isdigit() else (1, cid)
+            ChannelsSortedbyId[sort_key] = Channel
 
         ChannelsSorted += list(dict(sorted(ChannelsSortedbyId.items())).values())
 

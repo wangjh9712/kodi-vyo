@@ -195,10 +195,10 @@ def monitor_Favorites():
                         if not EmbyId or not EmbyType:
                             if KodiItemId == -1:
                                 if ValidImage:
-                                    MetaIds = ValidImage.split("-")
+                                    parsed = utils.parse_picture_token(ValidImage.rsplit("/", 1)[-1])
 
-                                    if len(MetaIds) >= 2:
-                                        EmbyId = MetaIds[1] # get EmbyId by thumbnail's metadata
+                                    if parsed:
+                                        EmbyId = parsed[0] # get EmbyId by thumbnail's metadata
 
                                         if isAdded:
                                             embydb = dbio.DBOpenRO(ServerId, "Favorites change artwork (content)")

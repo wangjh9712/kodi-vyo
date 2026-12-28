@@ -8,11 +8,6 @@
                     <level>0</level>
                     <control type="button" format="action"/>
                 </setting>
-                <setting id="muvyo_managelibs" label="33904" type="action" help="33905">
-                    <data>NotifyAll(plugin.service.emby-next-gen,managelibsselection)</data>
-                    <level>0</level>
-                    <control type="button" format="action"/>
-                </setting>
                 <setting id="muvyo_test" label="33906" type="action" help="33907">
                     <data>NotifyAll(plugin.service.emby-next-gen,muvyo_test)</data>
                     <level>0</level>
@@ -47,33 +42,6 @@
                     </constraints>
                     <control type="edit" format="string"/>
                 </setting>
-                <setting id="muvyo_endpoint" label="33914" type="string" help="33915">
-                    <level>2</level>
-                    <default/>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string"/>
-                </setting>
-                <setting id="muvyo_api_key" label="33916" type="string" help="33917">
-                    <level>2</level>
-                    <default/>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string">
-                        <hidden>true</hidden>
-                    </control>
-                </setting>
-                <setting id="muvyo_key_id" label="33920" type="string" help="">
-                    <level>0</level>
-                    <visible>false</visible>
-                    <default/>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string"/>
-                </setting>
             </group>
             <group id="2" label="33921">
                 <setting id="muvyo_auto_sync" label="33922" type="boolean" help="33923">
@@ -98,10 +66,12 @@
                 <setting id="manageserver" label="30614" type="action" help="33307">
                     <data>NotifyAll(plugin.service.emby-next-gen,manageserver)</data>
                     <level>0</level>
+                    <visible>false</visible>
                     <control type="button" format="action"/>
                 </setting>
                 <setting label="33210" id="addUsersHidden" type="boolean" help="33308">
                     <level>2</level>
+                    <visible>false</visible>
                     <default>false</default>
                     <control type="toggle"/>
                 </setting>
@@ -159,6 +129,7 @@
                 <setting id="managelibsselection" label="33194" type="action" help="33309">
                     <data>NotifyAll(plugin.service.emby-next-gen,managelibsselection)</data>
                     <level>0</level>
+                    <visible>false</visible>
                     <control type="button" format="action"/>
                 </setting>
                 <setting id="texturecache" label="33059" type="action" help="33310">

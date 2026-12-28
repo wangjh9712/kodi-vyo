@@ -12,7 +12,7 @@ import urllib.request
 try:
     from . import VYO_VERSION
 except ImportError:
-    VYO_VERSION = "12.5.5-vyo.3"
+    VYO_VERSION = "12.5.5-vyo.4"
 
 
 class MuvyoMcpError(Exception):
@@ -213,7 +213,7 @@ def _http_json(url, method="GET", payload=None, headers=None, timeout=15):
 
 def _pick_unique_key_name(base_name, existing_names):
     existing = {str(n or "").strip().lower() for n in existing_names if str(n or "").strip()}
-    base = (base_name or "Vyo Kodi").strip()
+    base = (base_name or "Muvyo Kodi").strip()
     if base.lower() not in existing:
         return base
     for i in range(2, 100):
@@ -229,7 +229,7 @@ def provision_named_key(
     password,
     totp_code="",
     previous_key_id="",
-    preferred_name="Vyo Kodi",
+    preferred_name="Muvyo Kodi",
     scope="full_auto",
 ):
     """Log into Muvyo Admin API and mint an isolated per-device named MCP key."""
@@ -326,11 +326,31 @@ def provision_named_key(
     key_obj = d.get("key") if isinstance(d.get("key"), dict) else {}
     key_id = str(key_obj.get("id") or "").strip()
     final_name = str(key_obj.get("name") or "").strip() or key_name
-    endpoint = str(cfg_data.get("endpoint") or f"{base}/mcp").strip()
-    if endpoint.startswith("/"):
-        parsed = urllib.parse.urlparse(base)
-        port = f":{parsed.port}" if parsed.port else ""
-        endpoint = f"{parsed.scheme}://{parsed.hostname}{port}{endpoint}"
+
+    # Always bind MCP endpoint to the scheme/host/port of admin_api_base
+    # so external reverse-proxy URLs or 127.0.0.1 returned by the server never break LAN access.
+    parsed_base = urllib.parse.urlparse(base)
+    base_host = f"[{parsed_base.hostname}]" if parsed_base.hostname and ":" in parsed_base.hostname else (parsed_base.hostname or "")
+    base_netloc = f"{base_host}:{parsed_base.port}" if parsed_base.port else base_host
+    default_ep_path = f"{parsed_base.path.rstrip('/')}/mcp"
+    raw_ep = str(cfg_data.get("endpoint") or "").strip()
+    ep_path = default_ep_path
+    if raw_ep:
+        parsed_ep = urllib.parse.urlparse(raw_ep)
+        if parsed_ep.path and parsed_ep.path.rstrip("/").endswith("/mcp"):
+            ep_path = parsed_ep.path
+    endpoint = f"{parsed_base.scheme}://{base_netloc}{ep_path}"
+
+    # Verify the newly minted key immediately before reporting success
+    try:
+        verify_client = MuvyoMcpClient(endpoint, api_key)
+        verify_client.initialize()
+    except Exception as err:
+        return {
+            "ok": False,
+            "requires_2fa": False,
+            "message": f"新签发的 MCP Key 验证失败：{err}",
+        }
 
     return {
         "ok": True,
@@ -449,7 +469,7 @@ class MuvyoMcpClient:
             {
                 "protocolVersion": "2025-06-18",
                 "capabilities": {},
-                "clientInfo": {"name": "VyoKodi", "version": VYO_VERSION},
+                "clientInfo": {"name": "MuvyoKodi", "version": VYO_VERSION},
             },
             timeout=12,
         )

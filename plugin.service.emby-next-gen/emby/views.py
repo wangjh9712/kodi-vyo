@@ -143,25 +143,25 @@ SyncNodes = {
         ('random', utils.Translate(33394), 'special://home/addons/plugin.service.emby-next-gen/resources/random.png', "songs", (("comment", "contains", "LIBRARYTAG"),), ("random",), True, False)
     ],
     'rootaudio': [
-        ('emby_inprogressmixed', f"EMBY: {utils.Translate(33628)}", 'DefaultInProgressShows.png', "mixed", (("PLUGIN", "inprogressmixed", "mixed"),))
+        ('emby_inprogressmixed', f"Muvyo: {utils.Translate(33628)}", 'DefaultInProgressShows.png', "mixed", (("PLUGIN", "inprogressmixed", "mixed"),))
     ],
     'rootvideo': [
-        ('emby_playlists', f"EMBY: {utils.Translate(33796)}", 'DefaultMusicPlaylists.png', "video", (("PLUGIN", "playlist", "video"),), (), False, True),
-        ('emby_inprogressmixed', f"EMBY: {utils.Translate(33628)}", 'DefaultInProgressShows.png', "mixed", (("PLUGIN", "inprogressmixed", "mixed"),)),
-        ('emby_nextepisodes', f"EMBY: {utils.Translate(33665)}", 'DefaultInProgressShows.png', "tvshows", (("PLUGIN", "nextepisodes", "episode"),)),
-        ('emby_nextepisodesplayed', f"EMBY: {utils.Translate(33666)}", 'DefaultInProgressShows.png', "tvshows", (("PLUGIN", "nextepisodesplayed", "episode"),)),
-        ('emby_favorite_movies', f"EMBY: {utils.Translate(33862)}", 'DefaultFavourites.png', "movies", (("tag", "is", "Movies (Favorites)"),), ("ascending", "sorttitle"), False, False),
-        ('emby_favorite_series', f"EMBY: {utils.Translate(30181)}", 'DefaultFavourites.png', "tvshows", (("tag", "is", "TVShows (Favorites)"),), ("ascending", "sorttitle"), False, False),
-        ('emby_favorite_episodes', f"EMBY: {utils.Translate(30182)}", 'DefaultFavourites.png', "episodes", (("PLUGIN", "favepisodes", "episode"),)),
-        ('emby_favorite_seasons', f"EMBY: {utils.Translate(33576)}", 'DefaultFavourites.png', "seasons", (("PLUGIN", "favseasons", "season"),)),
-        ('emby_favorite_musicvideos', f"EMBY: {utils.Translate(33385)}", 'DefaultFavourites.png', "musicvideos", (("tag", "is", "Musicvideos (Favorites)"),), ("ascending", "sorttitle"), False, False),
-        ('emby_collections_movies', f"EMBY: {utils.Translate(33555)}", 'DefaultTags.png', "movies", (("PLUGIN", "collections", "movie"),)),
-        ('emby_collections_tvshows', f"EMBY: {utils.Translate(33556)}", 'DefaultTags.png', "tvshows", (("PLUGIN", "collections", "tvshow"),)),
-        ('emby_collections_musicvideos', f"EMBY: {utils.Translate(33557)}", 'DefaultTags.png', "musicvideos", (("PLUGIN", "collections", "musicvideo"),)),
-        ('emby_downloaded_movies', f"EMBY: {utils.Translate(33629)}", 'DefaultMovies.png', "movies", (("path", "contains", "EMBY-offline-content"),), ("ascending", "sorttitle"), False, False),
-        ('emby_downloaded_series', f"EMBY: {utils.Translate(33662)}", 'DefaultAddonVideo.png', "tvshows", (("title", "endswith", " (download)"),), ("ascending", "sorttitle"), False, False),
-        ('emby_downloaded_episodes', f"EMBY: {utils.Translate(33630)}", 'DefaultAddonVideo.png', "episodes", (("path", "contains", "EMBY-offline-content"),), ("ascending", "sorttitle"), False, False),
-        ('emby_downloaded_musicvideos', f"EMBY: {utils.Translate(33631)}", 'DefaultMusicVideos.png', "musicvideos", (("path", "contains", "EMBY-offline-content"),), ("ascending", "sorttitle"), False, False)
+        ('emby_playlists', f"Muvyo: {utils.Translate(33796)}", 'DefaultMusicPlaylists.png', "video", (("PLUGIN", "playlist", "video"),), (), False, True),
+        ('emby_inprogressmixed', f"Muvyo: {utils.Translate(33628)}", 'DefaultInProgressShows.png', "mixed", (("PLUGIN", "inprogressmixed", "mixed"),)),
+        ('emby_nextepisodes', f"Muvyo: {utils.Translate(33665)}", 'DefaultInProgressShows.png', "tvshows", (("PLUGIN", "nextepisodes", "episode"),)),
+        ('emby_nextepisodesplayed', f"Muvyo: {utils.Translate(33666)}", 'DefaultInProgressShows.png', "tvshows", (("PLUGIN", "nextepisodesplayed", "episode"),)),
+        ('emby_favorite_movies', f"Muvyo: {utils.Translate(33862)}", 'DefaultFavourites.png', "movies", (("tag", "is", "Movies (Favorites)"),), ("ascending", "sorttitle"), False, False),
+        ('emby_favorite_series', f"Muvyo: {utils.Translate(30181)}", 'DefaultFavourites.png', "tvshows", (("tag", "is", "TVShows (Favorites)"),), ("ascending", "sorttitle"), False, False),
+        ('emby_favorite_episodes', f"Muvyo: {utils.Translate(30182)}", 'DefaultFavourites.png', "episodes", (("PLUGIN", "favepisodes", "episode"),)),
+        ('emby_favorite_seasons', f"Muvyo: {utils.Translate(33576)}", 'DefaultFavourites.png', "seasons", (("PLUGIN", "favseasons", "season"),)),
+        ('emby_favorite_musicvideos', f"Muvyo: {utils.Translate(33385)}", 'DefaultFavourites.png', "musicvideos", (("tag", "is", "Musicvideos (Favorites)"),), ("ascending", "sorttitle"), False, False),
+        ('emby_collections_movies', f"Muvyo: {utils.Translate(33555)}", 'DefaultTags.png', "movies", (("PLUGIN", "collections", "movie"),)),
+        ('emby_collections_tvshows', f"Muvyo: {utils.Translate(33556)}", 'DefaultTags.png', "tvshows", (("PLUGIN", "collections", "tvshow"),)),
+        ('emby_collections_musicvideos', f"Muvyo: {utils.Translate(33557)}", 'DefaultTags.png', "musicvideos", (("PLUGIN", "collections", "musicvideo"),)),
+        ('emby_downloaded_movies', f"Muvyo: {utils.Translate(33629)}", 'DefaultMovies.png', "movies", (("path", "contains", "EMBY-offline-content"),), ("ascending", "sorttitle"), False, False),
+        ('emby_downloaded_series', f"Muvyo: {utils.Translate(33662)}", 'DefaultAddonVideo.png', "tvshows", (("title", "endswith", " (download)"),), ("ascending", "sorttitle"), False, False),
+        ('emby_downloaded_episodes', f"Muvyo: {utils.Translate(33630)}", 'DefaultAddonVideo.png', "episodes", (("path", "contains", "EMBY-offline-content"),), ("ascending", "sorttitle"), False, False),
+        ('emby_downloaded_musicvideos', f"Muvyo: {utils.Translate(33631)}", 'DefaultMusicVideos.png', "musicvideos", (("path", "contains", "EMBY-offline-content"),), ("ascending", "sorttitle"), False, False)
     ],
     'playlistsaudio': [
     ],
@@ -432,7 +432,16 @@ class Views:
         else:
             return
 
+        has_real_libs = any(not str(lib.get('Id') or '').startswith("vlib-") for lib in Libraries)
+        if has_real_libs:
+            for existing_id in list(self.ViewItems.keys()):
+                if str(existing_id).startswith("vlib-"):
+                    del self.ViewItems[existing_id]
+
         for library in Libraries:
+            if has_real_libs and str(library.get('Id') or '').startswith("vlib-"):
+                continue
+
             IconPath = ""
 
             if library.get('Type') == 'Channel' and (library.get('Name') or '').lower() == "podcasts":
@@ -528,7 +537,16 @@ class Views:
             utils.mkDir(folder)
             FilePath = f"{folder}index.xml"
 
-            if not xbmcvfs.exists(FilePath):
+            should_write = not xbmcvfs.exists(FilePath)
+        if not should_write and view.get('ContentType', "").startswith("root"):
+            try:
+                old_xml = utils.readFileString(FilePath)
+                if old_xml and "EMBY:" in old_xml:
+                    should_write = True
+            except Exception:
+                pass
+
+        if should_write:
                 Data = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>\n'
                 Data += '<node order="0">\n'
 
@@ -640,10 +658,19 @@ class Views:
                                 NodePath = f"library://music/emby_dynamic_{node[0].lower()}_{node[3].lower()}.xml"
                                 FilePath = f"special://profile/library/music/emby_dynamic_{node[0].lower()}_{node[3].lower()}.xml"
 
-                            if not xbmcvfs.exists(FilePath) and self.ServerData["ServerId"]:
+                            should_write = not xbmcvfs.exists(FilePath)
+                            if not should_write:
+                                try:
+                                    old_xml = utils.readFileString(FilePath)
+                                    if old_xml and "EMBY DYNAMIC:" in old_xml:
+                                        should_write = True
+                                except Exception:
+                                    pass
+
+                            if should_write and self.ServerData["ServerId"]:
                                 Data = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>\n'
                                 Data += f'<node order="{NodeIndex}" type="folder">\n'
-                                Data += f'    <label>EMBY DYNAMIC: {utils.encode_XML(node[1])}</label>\n'
+                                Data += f'    <label>Muvyo 动态: {utils.encode_XML(node[1])}</label>\n'
                                 Data += f'    <icon>{utils.encode_XML(IconPath)}</icon>\n'
 
                                 if node[0] == "Search":
@@ -678,9 +705,9 @@ class Views:
                             continue
 
                         if view['ContentType'] == "rootvideo":
-                            NodeData = {'title': node[1].replace("EMBY: ", ""), 'path': f"library://video/{node[0]}_{self.ServerData['ServerId']}.xml", 'icon': node[2]}
+                            NodeData = {'title': node[1].replace("Muvyo: ", "").replace("EMBY: ", ""), 'path': f"library://video/{node[0]}_{self.ServerData['ServerId']}.xml", 'icon': node[2]}
                         else:
-                            NodeData = {'title': node[1].replace("EMBY: ", ""), 'path': f"library://music/{node[0]}_{self.ServerData['ServerId']}.xml", 'icon': node[2]}
+                            NodeData = {'title': node[1].replace("Muvyo: ", "").replace("EMBY: ", ""), 'path': f"library://music/{node[0]}_{self.ServerData['ServerId']}.xml", 'icon': node[2]}
 
                         NodeAdd = True
 
@@ -738,7 +765,16 @@ class Views:
         else:
             FilePath = f"{Folder}{node[0]}.xml"
 
-        if not xbmcvfs.exists(FilePath):
+        should_write = not xbmcvfs.exists(FilePath)
+        if not should_write and view.get('ContentType', "").startswith("root"):
+            try:
+                old_xml = utils.readFileString(FilePath)
+                if old_xml and "EMBY:" in old_xml:
+                    should_write = True
+            except Exception:
+                pass
+
+        if should_write:
             Label = node[1]
 
             if Label == "LIBRARYNAME":

@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='UTF-8' standalone="yes"?>
-<addon id="plugin.service.emby-next-gen" name="Vyo for Kodi (Emby Next Gen)" version="12.5.5-vyo.3" provider-name="quickmic / Vyo">
+<addon id="plugin.service.emby-next-gen" name="Muvyo" version="12.5.5-vyo.4" provider-name="Muvyo">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
     <extension point="xbmc.service" library="service.py" />
     <extension point="xbmc.python.pluginsource" library="vyo_plugin.py">
-        <provides>video audio image</provides>
+        <provides>video</provides>
     </extension>
     <extension point="kodi.context.item">
         <menu id="kodi.core.main">
@@ -145,9 +145,7 @@
         <forum>https://emby.media/community/index.php?/forum/99-kodi/</forum>
         <website>https://emby.media/</website>
         <source>https://github.com/wangjh9712/kodi-vyo</source>
-        <description lang="en">Welcome to Emby for Kodi A whole new way to manage and view your media library. The Emby addon for Kodi combines the best of Kodi - ultra smooth navigation, beautiful UIs and playback of any file under the sun, and Emby - the most powerful fully open source multi-client media metadata indexer and server.
-
-Emby for Kodi is the absolute best way to enjoy the incredible Kodi playback engine combined with the power of Emby&#39;s centralized database. Features: Direct integration with the Kodi library for native Kodi speed Instant synchronization with the Emby server Full support for Movie, TV and Music collections Emby Server direct stream and transcoding support - use Kodi when you are away from home!</description>
+        <description lang="en">Muvyo for Kodi integrates Muvyo media library sync, cloud resource discovery, transfer, subscriptions, and TMDb Helper / Arctic Fuse 3 skin integration.</description>
         <description lang="es">Bienvenido a Emby para Kodi una forma completamente nueva de gestionar y ver su biblioteca multimedia. El complemento Emby para Kodi combina lo mejor de Kodi - navegaci&#243;n ultra suave, interfaces hermosas de usuario y la reproducci&#243;n de cualquier archivo bajo el sol, y Emby - el indexador y servidor de metadatos multimedia multicliente de c&#243;digo abierto m&#225;s potente.
 
 Emby para Kodi es la mejor manera de disfrutar del incre&#237;ble motor de reproducci&#243;n de Kodi combinado con el poder de la base de datos centralizada de Emby. Caracter&#237;sticas: Integraci&#243;n directa con la biblioteca de Kodi para una velocidad nativa de sincronizaci&#243;n instant&#225;nea con el soporte completo del Servidor Emby para colecciones de pel&#237;culas, programas de TV y m&#250;sica. Emby Server soporta transcodificaci&#243;n y transmisi&#243;n en directo - &#161;Usa Kodi cuando est&#233;s fuera de casa!</description>
@@ -172,9 +170,7 @@ Emby para Kodi es la mejor manera de disfrutar del incre&#237;ble motor de repro
         <description lang="sv">V&#228;lkommen till Emby f&#246;r Kodi Ett helt nytt s&#228;tt att hantera och visa ditt mediebibliotek. Emby-till&#228;gget f&#246;r Kodi kombinerar det b&#228;sta fr&#229;n Kodi - ultrasmidig navigering, vackra anv&#228;ndargr&#228;nssnitt och uppspelning av alla filer under solen, och Emby - den mest kraftfulla helt &#246;ppen k&#228;llkod f&#246;r multiklient-metadataindexerare och -server.
 
     Emby for Kodi &#228;r det absolut b&#228;sta s&#228;ttet att njuta av den otroliga Kodi-uppspelningsmotorn i kombination med kraften i Embys centraliserade databas. Funktioner: Direkt integration med Kodi-biblioteket f&#246;r inbyggd Kodi-hastighet Omedelbar synkronisering med Emby-servern Fullst&#228;ndigt st&#246;d f&#246;r film-, TV- och musiksamlingar Emby Server direktstr&#246;mning och omkodningsst&#246;d - anv&#228;nd Kodi n&#228;r du &#228;r borta fr&#229;n hemmet!</description>
-        <description lang="zh">欢迎使用 Emby for Kodi，这是一种管理和浏览媒体库的全新方式。Kodi 的 Emby 插件融合了 Kodi 的优势——超流畅的导航、精美的用户界面和几乎支持所有格式的文件播放，以及 Emby——功能最强大的完全开源多客户端媒体元数据索引器和服务器。
-
-Emby for Kodi 是体验卓越的 Kodi 播放引擎与 Emby 集中式数据库强大功能相结合的最佳选择。主要特性：与 Kodi 媒体库直接集成，带来原生 Kodi 速度；与 Emby 服务器即时同步；全面支持电影、电视和音乐收藏；Emby 服务器提供直接流媒体和转码支持——即使出门在外也能使用 Kodi！</description>
+        <description lang="zh">Muvyo Kodi 客户端：只需登录一次 Muvyo，自动导入并同步媒体库，支持全网找资源、一键转存、订阅追更以及 Arctic Fuse 3 / TMDb Helper 皮肤联动。</description>
         <assets>
             <icon>resources/icon.png</icon>
             <fanart>resources/fanart.jpg</fanart>

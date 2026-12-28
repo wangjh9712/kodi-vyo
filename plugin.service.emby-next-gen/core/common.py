@@ -911,9 +911,7 @@ def load_chapter(MediaSource, Chapter, Index, ServerId, ItemId, ChaptersGenerate
     else:
         # replace existing chapter label with marker label
         if MarkerLabel:
-            Data = MediaSource['KodiChapters'][Chapter["StartPositionTicks"]].split("-")
-            Data[5] = MarkerLabel
-            MediaSource['KodiChapters'][Chapter["StartPositionTicks"]] = "-".join(Data)
+            MediaSource['KodiChapters'][Chapter["StartPositionTicks"]] = utils.set_Artwork_Overlay(MarkerLabel, MediaSource['KodiChapters'][Chapter["StartPositionTicks"]], True)
 
     return
 

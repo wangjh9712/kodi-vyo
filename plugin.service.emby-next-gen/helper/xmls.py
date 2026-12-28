@@ -1,3 +1,4 @@
+import re
 import xbmc
 from . import utils
 
@@ -43,143 +44,28 @@ def get_value(Id, Data):
     return ""
 
 def sources():
+    """Remove legacy e4kng and emby-for-kodi-next-gen-addon-* clutter entries from sources.xml."""
     Filepath = 'special://profile/sources.xml'
     FileData = utils.readFileString(Filepath)
-    Changed = False
-    SectionMain = get_Section(FileData, "sources")
-    SectionData = get_Section(SectionMain, "files")
+    if not FileData:
+        return
 
-    if not SectionData:
-        SectionMain += '\n    <files>'
-        SectionMain += '\n        <source>'
-        SectionMain += '\n            <name>e4kng</name>'
-        SectionMain += '\n            <path pathversion="1">https://MediaBrowser.github.io/e4kng_kodi_repo/</path>'
-        SectionMain += '\n            <allowsharing>false</allowsharing>'
-        SectionMain += '\n        </source>'
-        SectionMain += '\n    </files>'
-        Changed = True
-    else:
-        if '<name>kodi.emby.tv</name>' in SectionData:
-            SectionData = SectionData.replace("<name>kodi.emby.tv</name>", "<name>e4kng</name>")
-            SectionData = SectionData.replace('<path pathversion="1">http://kodi.emby.tv</path>', '<path pathversion="1">https://MediaBrowser.github.io/e4kng_kodi_repo/</path>')
-            SectionMain = replace_Section("files", SectionData, SectionMain)
-            Changed = True
-        elif '<name>e4kng</name>' not in SectionData:
-            SectionData += '\n        <source>'
-            SectionData += '\n            <name>e4kng</name>'
-            SectionData += '\n            <path pathversion="1">https://MediaBrowser.github.io/e4kng_kodi_repo/</path>'
-            SectionData += '\n            <allowsharing>false</allowsharing>'
-            SectionData += '\n        </source>'
-            SectionMain = replace_Section("files", SectionData, SectionMain)
-            Changed = True
+    if (
+        "emby-for-kodi-next-gen-addon-" not in FileData
+        and "<name>e4kng</name>" not in FileData
+        and "<name>kodi.emby.tv</name>" not in FileData
+    ):
+        return
 
-    SectionData = get_Section(SectionMain, "video")
-
-    if not SectionData:
-        SectionMain += '\n    <video>'
-        SectionMain += '\n        <source>'
-        SectionMain += '\n            <name>emby-for-kodi-next-gen-addon-video-path-substitution</name>'
-        SectionMain += '\n            <path pathversion="1">/emby_addon_mode/</path>'
-        SectionMain += '\n            <allowsharing>false</allowsharing>'
-        SectionMain += '\n        </source>'
-        SectionMain += '\n        <source>'
-        SectionMain += '\n            <name>emby-for-kodi-next-gen-addon-video</name>'
-        SectionMain += '\n            <path pathversion="1">http://127.0.0.1:57342/</path>'
-        SectionMain += '\n            <allowsharing>false</allowsharing>'
-        SectionMain += '\n        </source>'
-        SectionMain += '\n        <source>'
-        SectionMain += '\n            <name>emby-for-kodi-next-gen-addon-video-dav</name>'
-        SectionMain += '\n            <path pathversion="1">dav://127.0.0.1:57342/</path>'
-        SectionMain += '\n            <allowsharing>false</allowsharing>'
-        SectionMain += '\n        </source>'
-        SectionMain += '\n    </video>'
-        Changed = True
-    else:
-        SectionChanged = False
-
-        if '<name>emby-for-kodi-next-gen-addon-video-path-substitution</name>' not in SectionData:
-            SectionData += '\n        <source>'
-            SectionData += '\n            <name>emby-for-kodi-next-gen-addon-video-path-substitution</name>'
-            SectionData += '\n            <path pathversion="1">/emby_addon_mode/</path>'
-            SectionData += '\n            <allowsharing>false</allowsharing>'
-            SectionData += '\n        </source>'
-            SectionChanged = True
-
-        if '<name>emby-for-kodi-next-gen-addon-video</name>' not in SectionData:
-            SectionData += '\n        <source>'
-            SectionData += '\n            <name>emby-for-kodi-next-gen-addon-video</name>'
-            SectionData += '\n            <path pathversion="1">http://127.0.0.1:57342/</path>'
-            SectionData += '\n            <allowsharing>false</allowsharing>'
-            SectionData += '\n        </source>'
-            SectionChanged = True
-
-        if '<name>emby-for-kodi-next-gen-addon-video-dav</name>' not in SectionData:
-            SectionData += '\n        <source>'
-            SectionData += '\n            <name>emby-for-kodi-next-gen-addon-video-dav</name>'
-            SectionData += '\n            <path pathversion="1">dav://127.0.0.1:57342/</path>'
-            SectionData += '\n            <allowsharing>false</allowsharing>'
-            SectionData += '\n        </source>'
-            SectionChanged = True
-
-        if SectionChanged:
-            SectionMain = replace_Section("video", SectionData, SectionMain)
-            Changed = True
-
-    SectionData = get_Section(SectionMain, "music")
-
-    if not SectionData:
-        SectionMain += '\n    <music>'
-        SectionMain += '\n        <source>'
-        SectionMain += '\n            <name>emby-for-kodi-next-gen-addon-music-path-substitution</name>'
-        SectionMain += '\n            <path pathversion="1">/emby_addon_mode/</path>'
-        SectionMain += '\n            <allowsharing>false</allowsharing>'
-        SectionMain += '\n        </source>'
-        SectionMain += '\n        <source>'
-        SectionMain += '\n            <name>emby-for-kodi-next-gen-addon-music</name>'
-        SectionMain += '\n            <path pathversion="1">http://127.0.0.1:57342/</path>'
-        SectionMain += '\n            <allowsharing>false</allowsharing>'
-        SectionMain += '\n        </source>'
-        SectionMain += '\n        <source>'
-        SectionMain += '\n            <name>emby-for-kodi-next-gen-addon-music-dav</name>'
-        SectionMain += '\n            <path pathversion="1">dav://127.0.0.1:57342/</path>'
-        SectionMain += '\n            <allowsharing>false</allowsharing>'
-        SectionMain += '\n        </source>'
-        SectionMain += '\n    </music>'
-        Changed = True
-    else:
-        SectionChanged = False
-
-        if '<name>emby-for-kodi-next-gen-addon-music-path-substitution</name>' not in SectionData:
-            SectionData += '\n        <source>'
-            SectionData += '\n            <name>emby-for-kodi-next-gen-addon-music-path-substitution</name>'
-            SectionData += '\n            <path pathversion="1">/emby_addon_mode/</path>'
-            SectionData += '\n            <allowsharing>false</allowsharing>'
-            SectionData += '\n        </source>'
-            SectionChanged = True
-
-        if '<name>emby-for-kodi-next-gen-addon-music</name>' not in SectionData:
-            SectionData += '\n        <source>'
-            SectionData += '\n            <name>emby-for-kodi-next-gen-addon-music</name>'
-            SectionData += '\n            <path pathversion="1">http://127.0.0.1:57342/</path>'
-            SectionData += '\n            <allowsharing>false</allowsharing>'
-            SectionData += '\n        </source>'
-            SectionChanged = True
-
-        if '<name>emby-for-kodi-next-gen-addon-music-dav</name>' not in SectionData:
-            SectionData += '\n        <source>'
-            SectionData += '\n            <name>emby-for-kodi-next-gen-addon-music-dav</name>'
-            SectionData += '\n            <path pathversion="1">dav://127.0.0.1:57342/</path>'
-            SectionData += '\n            <allowsharing>false</allowsharing>'
-            SectionData += '\n        </source>'
-            SectionChanged = True
-
-        if SectionChanged:
-            SectionMain = replace_Section("music", SectionData, SectionMain)
-            Changed = True
-
-    if Changed:
-        SectionMain = f'<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>\n<sources>\n{SectionMain}\n</sources>'
-        utils.writeFile(Filepath, SectionMain.encode("utf-8"))
+    Cleaned = re.sub(
+        r'\s*<source>\s*<name>(?:e4kng|kodi\.emby\.tv|emby-for-kodi-next-gen-addon-[^<]*)</name>.*?</source>',
+        '',
+        FileData,
+        flags=re.DOTALL,
+    )
+    if Cleaned != FileData:
+        xbmc.log("EMBY.helper.xmls: Cleaned legacy Emby entries from sources.xml", 1) # LOGINFO
+        utils.writeFile(Filepath, Cleaned.encode("utf-8"))
 
 # Settings table for audio and subtitle tracks.
 def load_defaultvideosettings():

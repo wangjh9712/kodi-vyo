@@ -111,23 +111,21 @@ def CacheAllEntries(urls, WorkerName):
 
         Folder = HttpPath.split("/")
         Data = HttpPath.replace("|redirect-limit=1000&failonerror=false", "")
-        Data = Data[Data.rfind("/") + 1:].split("-")
+        token = Data[Data.rfind("/") + 1:]
+        parsed = utils.parse_picture_token(token)
 
-        if len(Data) < 7 or len(Folder) < 5:
+        if not parsed or len(Folder) < 5:
             xbmc.log(f"EMBY.helper.artworkcache: Artwork cache: Invalid item found {url[0]}", 2) # LOGWARNING
             continue
 
         ServerId = Folder[4]
-        EmbyID = Data[1]
-        ImageIndex = Data[2]
-        ImageTag = Data[4]
-        Filename = Data[6]
+        EmbyID, ImageIndex, ArtKey, ImageTag, OverlayRaw, Filename = parsed
 
-        if Data[3] not in EmbyArtworkIDs:
+        if ArtKey not in EmbyArtworkIDs:
             if utils.DebugLog: xbmc.log(f"EMBY.helper.artworkcache (DEBUG): Artwork cache: Invalid (EmbyArtworkIDs) item found {url[0]}", 2) # LOGWARNING
             continue
 
-        ImageType = EmbyArtworkIDs[Data[3]]
+        ImageType = EmbyArtworkIDs[ArtKey]
         Hash = utils.kodi_hash(CachePath)
 
         if utils.SystemShutdown:
@@ -136,8 +134,8 @@ def CacheAllEntries(urls, WorkerName):
         TempPath = f"{utils.FolderUserdataThumbnails}{Hash[0]}/{Hash}"
 
         if not xbmcvfs.exists(f"{TempPath}.jpg") and not xbmcvfs.exists(f"{TempPath}.png"):
-            if Data[5]:
-                OverlayText = unquote(Data[5])
+            if OverlayRaw:
+                OverlayText = utils.image_text_decode(OverlayRaw)
             else:
                 OverlayText = ""
 
